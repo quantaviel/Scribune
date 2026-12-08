@@ -2,6 +2,8 @@ const form = document.querySelector('#article-filters');
 const results = document.querySelector('#results');
 const statusLine = document.querySelector('#status');
 const pagination = document.querySelector('#search-pagination');
+const filterOptions = document.querySelector('#filter-options');
+const filterCount = document.querySelector('#filter-count');
 const pageSize = Number(results.dataset.pageSize);
 const cards = new Map(
   [...results.querySelectorAll('[data-post-url]')]
@@ -14,6 +16,7 @@ for (const name of names) {
   if (params.has(name)) fields[name].value = params.get(name);
 }
 if (!fields.date.value) fields.date.value = 'updated';
+filterOptions.open = names.slice(1).some(name => params.has(name));
 let index;
 let matches = [];
 let request = 0;
@@ -59,6 +62,10 @@ async function search() {
   const current = ++request;
   const filters = Object.fromEntries(names.map(name => [name, fields[name].value]));
   const query = filters.q.trim().toLowerCase();
+  const count = Number(Boolean(filters.tag)) + Number(Boolean(filters.category))
+    + Number(Boolean(filters.from || filters.to));
+  filterCount.textContent = String(count);
+  filterCount.hidden = count === 0;
   const url = new URL(location.href);
   for (const name of names) {
     if (filters[name] && !(name === 'date' && filters[name] === 'updated')) {

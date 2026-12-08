@@ -41,7 +41,10 @@ function start({url = 'https://example.com/journal/archive/', data = posts, fetc
   results.children = data.map(post => Object.assign(new Element(), {dataset: {postUrl: post.url}}));
   const status = new Element();
   const pagination = new Element();
-  const elements = {'#article-filters': form, '#results': results, '#status': status, '#search-pagination': pagination};
+  const filterOptions = Object.assign(new Element(), {open: false});
+  const filterCount = Object.assign(new Element(), {hidden: true});
+  const elements = {'#article-filters': form, '#results': results, '#status': status,
+    '#search-pagination': pagination, '#filter-options': filterOptions, '#filter-count': filterCount};
   const requests = [];
   const context = {
     document: {querySelector: selector => elements[selector], createElement: () => new Element()},
@@ -54,7 +57,7 @@ function start({url = 'https://example.com/journal/archive/', data = posts, fetc
   };
   const ready = vm.runInNewContext(script, context);
   return {
-    ready, fields, form, results, status, pagination, context, requests,
+    ready, fields, form, results, status, pagination, filterOptions, filterCount, context, requests,
     urls: () => results.children.map(element => element.dataset.postUrl),
     change: async changes => {
       for (const [name, value] of Object.entries(changes)) fields[name].value = value;
@@ -83,6 +86,8 @@ test('URL filters intersect tags, categories and inclusive dates', async () => {
   const view = start({url: 'https://example.com/journal/archive/?tag=JS&category=%E6%8A%80%E6%9C%AF&from=2026-12-08&to=2026-12-08'});
   await view.ready;
   assert.deepEqual(view.urls(), [posts[0].url]);
+  assert.equal(view.filterOptions.open, true);
+  assert.equal(view.filterCount.textContent, '3');
   await view.change({tag: '', category: '', from: '2026-12-07', to: '2026-12-07'});
   assert.deepEqual(view.urls(), [posts[1].url, posts[2].url]);
   await view.change({date: 'created'});
@@ -107,6 +112,7 @@ test('invalid ranges are explained and reset returns to all articles', async () 
   assert.deepEqual(view.urls(), posts.slice(0, 2).map(post => post.url));
   assert.equal(view.fields.to.validationMessage, '');
   assert.equal(view.context.location.search, '');
+  assert.equal(view.filterCount.hidden, true);
 });
 
 test('only the newest filter state renders when index loading overlaps input', async () => {

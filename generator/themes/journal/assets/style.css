@@ -30,14 +30,6 @@ aside { position: sticky; top: 1rem; align-self: start; max-height: 92vh; overfl
 aside ul { padding-left: 1.3rem }
 time, .meta { color: #555; font-size: .9em }
 input { padding: .55rem; width: min(100%,32rem); font: inherit }
-.article-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-bottom: 1.5rem }
-.article-filters label { display: flex; flex-direction: column; gap: .35rem; min-width: 0; font-size: .9rem }
-.article-filters .filter-query { grid-column: 1 / -1 }
-.article-filters input, .article-filters select, .article-filters button { width: 100%; min-width: 0; padding: .55rem; border: 1px solid #cbd3da; border-radius: .25rem; background: white; color: #253349; font: inherit }
-.article-filters button { align-self: end; background: #f5f7f9; color: #245887; cursor: pointer }
-.article-filters :focus-visible { outline: 2px solid #245887; outline-offset: 2px }
-@media(max-width:600px) { .article-filters { grid-template-columns: repeat(2,minmax(0,1fr)) } }
-@media(max-width:360px) { .article-filters { grid-template-columns: minmax(0,1fr) } }
 .post-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; list-style: none; padding: 0 }
 .post-list > li { padding: 1.5rem; border: 1px solid #dce3ec; border-radius: .5rem; background: white; min-width: 0 }
 .post-list time { display: block; margin-bottom: .75rem; white-space: nowrap }

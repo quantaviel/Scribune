@@ -1,19 +1,33 @@
 {% extends 'base.html' %}
 {% from 'cards.html' import cards %}
+{% block styles %}<link rel="stylesheet" href="{{ base }}/assets/listings.css">{% endblock %}
 {% block content %}
-<h1>{{ title }}</h1>
-<form id="article-filters" class="article-filters" role="search">
-<label class="filter-query" for="search-input">搜索标题和正文<input id="search-input" name="q" type="search" data-search-input></label>
+<section class="all-posts" aria-labelledby="all-posts-title">
+<div class="listing-heading">
+<h1 id="all-posts-title">全部文章</h1>
+<p>这里收录了博客中的所有文章。</p>
+</div>
+<form id="article-filters" class="listing-tools" role="search">
+<label class="listing-query" for="search-input">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+<span class="listing-sr-only">搜索标题和正文</span><input id="search-input" name="q" type="search" placeholder="搜索标题或正文…" data-search-input>
+</label>
+<details id="filter-options" class="listing-filters">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><path d="M9 4v6M15 14v6"/></svg>筛选<span id="filter-count" class="filter-count" aria-label="已启用筛选条件数" hidden></span></summary>
+<div class="listing-filter-panel">
 <label for="filter-tag">标签<select id="filter-tag" name="tag"><option value="">全部标签</option>{% for tag in filters.tags %}<option value="{{ tag }}">{{ tag }}</option>{% endfor %}</select></label>
 <label for="filter-category">分类<select id="filter-category" name="category"><option value="">全部分类</option>{% for category in filters.categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}</select></label>
 <label for="filter-date">时间类型<select id="filter-date" name="date"><option value="updated">修改时间</option><option value="created">创建时间</option></select></label>
 <label for="filter-from">开始日期<input id="filter-from" name="from" type="date"></label>
 <label for="filter-to">结束日期<input id="filter-to" name="to" type="date"></label>
 <button type="reset">重置筛选</button>
+</div>
+</details>
 </form>
-<p id="status" role="status">共 {{ posts|length }} 篇文章，按修改时间从新到旧排列</p>
+<p id="status" class="listing-status" role="status">共 {{ posts|length }} 篇文章，按修改时间从新到旧排列</p>
 <ul id="results" class="post-list" data-page-size="{{ page_size }}" data-index-url="{{ base }}/search.json">{{ cards(posts) }}</ul>
 <nav id="search-pagination" class="pagination" aria-label="文章分页"></nav>
 <noscript><p>启用 JavaScript 后可搜索、筛选和分页浏览文章。</p></noscript>
+</section>
 {% endblock %}
 {% block scripts %}<script defer src="{{ base }}/assets/search.js"></script>{% endblock %}
