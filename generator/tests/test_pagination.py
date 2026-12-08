@@ -48,7 +48,7 @@ class PaginationTest(unittest.TestCase):
                                    env=env, check=True, capture_output=True)
                     tag = next((output / 'tags').glob('*/index.html')).parent.relative_to(output)
                     category = next((output / 'categories').glob('*/index.html')).parent.relative_to(output)
-                    for start in [Path('.'), Path('archive'), tag, category]:
+                    for start in [Path('.'), tag, category]:
                         current = start
                         seen = []
                         previous = None
@@ -92,7 +92,7 @@ class PaginationTest(unittest.TestCase):
                             current = Path(following[len(base):].strip('/'))
                             number += 1
                         self.assertEqual(seen, [base + f'/posts/post-{n:02}/' for n in reversed(range(11))])
-                    search = (output / 'search/index.html').read_text()
+                    search = (output / 'archive/index.html').read_text()
                     self.assertIn(f'data-page-size="{size or 10}"', search)
             for invalid in [0, -1, True, '10']:
                 config['posts_per_page'] = invalid

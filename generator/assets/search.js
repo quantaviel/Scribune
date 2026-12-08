@@ -1,14 +1,22 @@
-const field = document.querySelector('[data-search-input]');
+const form = document.querySelector('#article-filters');
 const results = document.querySelector('#results');
 const statusLine = document.querySelector('#status');
 const pagination = document.querySelector('#search-pagination');
 const pageSize = Number(results.dataset.pageSize);
 const cards = new Map(
-  [...document.querySelector('#search-posts').content.querySelectorAll('[data-post-url]')]
+  [...results.querySelectorAll('[data-post-url]')]
     .map(item => [item.dataset.postUrl, item])
 );
+const names = ['q', 'tag', 'category', 'date', 'from', 'to'];
+const fields = Object.fromEntries(names.map(name => [name, form.elements.namedItem(name)]));
+const params = new URLSearchParams(location.search);
+for (const name of names) {
+  if (params.has(name)) fields[name].value = params.get(name);
+}
+if (!fields.date.value) fields.date.value = 'updated';
 let index;
 let matches = [];
+let request = 0;
 function showPage(number) {
   const total = Math.ceil(matches.length / pageSize);
   results.replaceChildren(...matches.slice((number - 1) * pageSize, number * pageSize)
@@ -48,26 +56,55 @@ function showPage(number) {
   pagination.append(button('最后一页', '>>', total, number === total));
 }
 async function search() {
-  const query = field.value.trim().toLowerCase();
-  results.replaceChildren();
-  pagination.replaceChildren();
-  matches = [];
-  statusLine.textContent = '';
-  if (!query) return;
+  const current = ++request;
+  const filters = Object.fromEntries(names.map(name => [name, fields[name].value]));
+  const query = filters.q.trim().toLowerCase();
+  const url = new URL(location.href);
+  for (const name of names) {
+    if (filters[name] && !(name === 'date' && filters[name] === 'updated')) {
+      url.searchParams.set(name, filters[name]);
+    } else {
+      url.searchParams.delete(name);
+    }
+  }
+  history.replaceState(null, '', url);
+  const invalidRange = filters.from && filters.to && filters.from > filters.to;
+  fields.to.setCustomValidity(invalidRange ? '结束日期不能早于开始日期' : '');
+  if (invalidRange) {
+    results.replaceChildren();
+    pagination.replaceChildren();
+    statusLine.textContent = '结束日期不能早于开始日期';
+    return;
+  }
+  statusLine.textContent = '正在加载文章…';
   try {
-    index ??= fetch('../search.json').then(response => {
+    index ??= fetch(results.dataset.indexUrl).then(response => {
       if (!response.ok) throw Error();
       return response.json();
     });
     const posts = await index;
-    if (query !== field.value.trim().toLowerCase()) return;
-    matches = posts.filter(p => p.title.toLowerCase().includes(query) || p.body.toLowerCase().includes(query))
-      .sort((a,b) => Number(b.title.toLowerCase().includes(query)) - Number(a.title.toLowerCase().includes(query)));
+    if (current !== request) return;
+    matches = posts.filter(post => {
+      const date = filters.date === 'created' ? post.date : post.updated_date;
+      return (!query || post.title.toLowerCase().includes(query) || post.body.toLowerCase().includes(query))
+        && (!filters.tag || post.tags.includes(filters.tag))
+        && (!filters.category || post.category === filters.category)
+        && (!filters.from || date >= filters.from)
+        && (!filters.to || date <= filters.to);
+    });
     showPage(1);
-    statusLine.textContent = matches.length ? `找到 ${matches.length} 篇文章` : '没有找到匹配的文章';
+    statusLine.textContent = matches.length
+      ? `共 ${matches.length} 篇文章，按修改时间从新到旧排列`
+      : '没有找到匹配的文章';
   } catch {
     index = undefined;
-    statusLine.textContent = '索引加载失败，请重新输入以重试';
+    if (current === request) statusLine.textContent = '文章加载失败，请刷新页面重试';
   }
 }
-field.addEventListener('input', search);
+form.addEventListener('input', search);
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  search();
+});
+form.addEventListener('reset', () => setTimeout(search, 0));
+search();

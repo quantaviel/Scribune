@@ -24,6 +24,8 @@ PAGE_SIZE = CONFIG.get('posts_per_page', 10)
 if type(PAGE_SIZE) is not int or PAGE_SIZE < 1:
     raise ValueError('posts_per_page 应为正整数')
 TIMEZONE = ZoneInfo(CONFIG.get('timezone', 'Asia/Shanghai'))
+UPDATED_DATES = (json.loads(Path(os.environ['BLOG_UPDATED_DATES']).read_text(encoding='utf-8'))
+                 if os.environ.get('BLOG_UPDATED_DATES') else {})
 CODE_OPTIONS = ('--lua-filter', str(ROOT / 'line-numbers.lua')) if CONFIG.get('code_line_numbers', False) else ()
 ARTICLE_CLASSES = []
 if CONFIG.get('table_full_width', False):
@@ -51,7 +53,7 @@ TEMPLATES = Environment(
 )
 # Complete themes are required; no cross-theme template fallback.
 for name in ('base.html', 'post.html', 'listing.html', 'terms.html',
-             'archive.html', 'search.html', 'cards.html', 'pagination.html'):
+             'archive.html', 'cards.html', 'pagination.html'):
     TEMPLATES.get_template(name)
 if not (THEME_DIR / 'assets' / 'style.css').is_file():
     raise ValueError(f'主题缺少 assets/style.css：{THEME}')
@@ -61,8 +63,7 @@ TEMPLATES.globals.update(
     theme_url=f'{BASE}/theme', article_classes=' '.join(ARTICLE_CLASSES),
     navigation=[dict(url=f'{BASE}/{path}', label=label)
                 for path, label in [('', '首页'), ('tags/', '标签'),
-                                    ('categories/', '分类'), ('archive/', '归档'),
-                                    ('search/', '搜索')]],
+                                    ('categories/', '分类'), ('archive/', '全部')]],
 )
 
 
@@ -136,18 +137,13 @@ def pagination(path, number, total):
     return controls
 
 
-def paginated_listing(out, path, title, posts, back=None, archive=False):
+def paginated_listing(out, path, title, posts, back=None):
     path = Path(path)
     total = max(1, (len(posts) + PAGE_SIZE - 1) // PAGE_SIZE)
     for number in range(1, total + 1):
         visible = posts[(number - 1) * PAGE_SIZE:number * PAGE_SIZE]
-        months = defaultdict(list)
-        if archive:
-            for post in visible:
-                months[post['date'][:7]].append(post)
         page(out, path if number == 1 else path / 'page' / str(number),
-             title, 'archive.html' if archive else 'listing.html',
-             posts=visible, months=months, back=back,
+             title, 'listing.html', posts=visible, back=back,
              pagination=pagination(path, number, total))
 
 
@@ -177,10 +173,20 @@ def build(out, temp):
                                            input=json.dumps(data), text=True).strip()
         title = plain(meta['title'])
         created = date.fromisoformat(plain(meta['date'])).isoformat() if 'date' in meta else creation_date(src)
+        updated = UPDATED_DATES.get(src.relative_to(CONTENT).as_posix()) or created
+        updated_time = datetime.fromisoformat(updated)
+        if updated != created and updated_time.tzinfo is None:
+            raise ValueError(f'{src}: 修改时间必须包含时区')
+        updated_time = (updated_time.replace(tzinfo=TIMEZONE) if updated_time.tzinfo is None
+                        else updated_time.astimezone(TIMEZONE))
         dest = Path('posts') / src.parent.name
         description = plain(meta['description']) if 'description' in meta else ''
-        post = dict(title=title, date=created, url=BASE + '/' + quote(dest.as_posix()) + '/',
-                    body='', description=description, tags=[])
+        post = dict(title=title, date=created, updated=updated,
+                    updated_date=updated_time.date().isoformat(),
+                    updated_display=created if updated == created else updated_time.strftime('%Y-%m-%d %H:%M:%S'),
+                    updated_sort=updated_time.timestamp(),
+                    url=BASE + '/' + quote(dest.as_posix()) + '/',
+                    body='', description=description, tags=[], category='')
         posts.append(post)
         terms = {}
         for key in ('tags', 'categories'):
@@ -200,6 +206,8 @@ def build(out, temp):
                 names = list(dict.fromkeys(map(plain, values['c'])))
             if key == 'tags':
                 post['tags'] = names
+            else:
+                post['category'] = names[0] if names else ''
             for name in names:
                 groups[key][name].append(post)
             terms[key] = [term_link(key, name) for name in names]
@@ -212,7 +220,7 @@ def build(out, temp):
         shutil.copytree(src.parent, out / dest, ignore=lambda path, files: ['index.md'] if Path(path) == src.parent else [])
         articles[post["url"]] = dict(dest=dest, body=Markup(body), toc=Markup(toc),
                                      rendered_title=Markup(rendered_title), terms=terms)
-    posts.sort(key=lambda p: p['date'], reverse=True)
+    posts.sort(key=lambda p: (p['updated_sort'], p['date']), reverse=True)
     # Public card data remains separate from search text and article HTML.
     cards = [dict(post, tag_links=[term_link('tags', name) for name in post['tags']])
              for post in posts]
@@ -236,12 +244,22 @@ def build(out, temp):
             terms.append(dict(term_link(key, name), count=len(items),
                               size=f'{1 + 1.4 * len(items) / largest:.2f}'))
             selected = [cards_by_url[item['url']] for item in
-                        sorted(items, key=lambda post: post['date'], reverse=True)]
+                        sorted(items, key=lambda post: (post['updated_sort'], post['date']), reverse=True)]
             paginated_listing(out, Path(key) / term_slug(name), f'{label}：{name}',
                               selected, back=dict(url=f'{BASE}/{key}/', label=f'全部{label}'))
         page(out, key, label, 'terms.html', terms=terms, kind=key)
-    paginated_listing(out, 'archive', '归档', cards, archive=True)
-    page(out, 'search', '搜索', 'search.html', posts=cards, page_size=PAGE_SIZE)
+    page(out, 'archive', '全部', 'archive.html', posts=cards, page_size=PAGE_SIZE,
+         filters={key: sorted(groups[key]) for key in groups})
+    # Preserve old search and archive-page bookmarks with one article browser.
+    old_routes = ['search'] + [f'archive/page/{number}' for number in
+                              range(2, (len(cards) + PAGE_SIZE - 1) // PAGE_SIZE + 1)]
+    for route in old_routes:
+        redirect = out / route / 'index.html'
+        redirect.parent.mkdir(parents=True)
+        redirect.write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+                            f'<meta http-equiv="refresh" content="0;url={BASE}/archive/">'
+                            f'<title>全部文章</title><a href="{BASE}/archive/">全部文章</a></html>',
+                            encoding='utf-8')
     (out / 'search.json').write_text(json.dumps(posts, ensure_ascii=False))
 
 

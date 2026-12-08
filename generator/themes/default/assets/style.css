@@ -21,6 +21,14 @@ aside { position: sticky; top: 1rem; align-self: start; max-height: 92vh; overfl
 aside ul { padding-left: 1.3rem }
 time, .meta { color: #555; font-size: .9em }
 input { padding: .55rem; width: min(100%,32rem); font: inherit }
+.article-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-bottom: 1.5rem }
+.article-filters label { display: flex; flex-direction: column; gap: .35rem; min-width: 0; font-size: .9rem }
+.article-filters .filter-query { grid-column: 1 / -1 }
+.article-filters input, .article-filters select, .article-filters button { width: 100%; min-width: 0; padding: .55rem; border: 1px solid #cbd3da; border-radius: .25rem; background: white; color: #242728; font: inherit }
+.article-filters button { align-self: end; background: #f5f7f9; color: #245887; cursor: pointer }
+.article-filters :focus-visible { outline: 2px solid #245887; outline-offset: 2px }
+@media(max-width:600px) { .article-filters { grid-template-columns: repeat(2,minmax(0,1fr)) } }
+@media(max-width:360px) { .article-filters { grid-template-columns: minmax(0,1fr) } }
 .post-list { list-style: none; padding: 0 }
 .post-list > li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid #e1e5e8 }
 .post-list time { padding-top: .2rem; white-space: nowrap }

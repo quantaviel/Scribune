@@ -4,7 +4,9 @@
 
 文章与配图放在独立的内容仓库；本仓库维护站点生成器、部署工具，以及创建和上传文章的 Scribune CLI / VS Code 扩展。
 
-日常流程为「Scribune 新建或编辑文章 → Git 提交并推送 → 内容仓库 GitHub Actions 发送提交 SHA → 服务器拉取完整历史 → 固定版本生成器构建 → 原子切换站点目录」。站点配置和生成器版本由服务器单独维护。
+日常流程为「Scribune 新建或编辑文章 → Git 提交并推送 → 内容仓库 GitHub Actions 发送提交 SHA 和上传时间 → 服务器拉取完整历史 → 固定版本生成器构建 → 原子切换站点目录」。站点配置和生成器版本由服务器单独维护。
+
+首页默认按修改时间排序，修改时间依据 GitHub 推送事件记录。初始修改时间等于创建日期，文章页仅在修改后展示修改时间。“全部”页整合标题与正文搜索、标签、分类和创建／修改日期范围筛选。
 
 ## 仓库布局
 
@@ -51,6 +53,7 @@ scribune upload
 
 ~~~bash
 python3 -m unittest discover -s generator/tests
+node --test generator/tests/search.test.js
 python3 -m unittest discover -s tools/deploy/tests
 python3 -m unittest discover -s tools/scribune/tests
 npm --prefix tools/scribune-plugin ci

@@ -5,9 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: publish-nginx
-  cancel-in-progress: false
 jobs:
   publish:
     if: vars.PUBLISH_NGINX == 'true'
@@ -22,6 +19,9 @@ jobs:
           PRIVATE_KEY: ${{ secrets.NGINX_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.NGINX_KNOWN_HOSTS }}
           COMMIT: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          PUSHED_AT: ${{ github.event_name == 'push' && github.event.repository.pushed_at || '' }}
+          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
           : "${HOST:?Missing NGINX_HOST}" "${DEPLOY_USER:?Missing NGINX_USER}"
@@ -29,6 +29,13 @@ jobs:
           [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$DEPLOY_USER" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ ]]
           [[ "$PORT" =~ ^[0-9]{1,5}$ ]] && (( 10#$PORT > 0 && 10#$PORT <= 65535 )) || exit 1
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          request="$COMMIT"
+          if [[ "$EVENT_NAME" == 'push' ]]; then
+            : "${PUSHED_AT:?Missing GitHub push timestamp}"
+            [[ "$PUSHED_AT" =~ ^[1-9][0-9]{0,9}$ ]]
+            [[ "$BEFORE" =~ ^[0-9a-f]{40}$ ]]
+            request="$request --pushed-at $PUSHED_AT --before $BEFORE"
+          fi
           umask 077
           keys=$(mktemp -d)
           trap 'rm -rf -- "$keys"' EXIT
@@ -37,4 +44,4 @@ jobs:
           unset PRIVATE_KEY KNOWN_HOSTS
           ssh -p "$PORT" -i "$keys/key" -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/known_hosts" \
-            "$DEPLOY_USER@$HOST" "$COMMIT"
+            "$DEPLOY_USER@$HOST" "$request"

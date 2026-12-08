@@ -1,6 +1,6 @@
 {% macro cards(posts) -%}
 {% for post in posts %}
-<li data-post-url="{{ post.url }}"><time datetime="{{ post.date }}">{{ post.date }}</time><div>
+<li data-post-url="{{ post.url }}"><time datetime="{{ post.updated }}" title="{{ '修改' if post.updated != post.date else '创建' }}：{{ post.updated_display }}" aria-label="{{ '修改' if post.updated != post.date else '创建' }}：{{ post.updated_display }}">{{ post.updated_date }}</time><div>
 <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
 <div class="post-tags">{% for tag in post.tag_links %}<a href="{{ tag.url }}">{{ tag.name }}</a>{% endfor %}</div>
 <p class="post-description">{{ post.description }}</p></div></li>
