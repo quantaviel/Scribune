@@ -1,48 +1,49 @@
-/* The article browser shares one layout across themes; other lists keep their theme. */
-.all-posts { max-width: 60rem; margin: 1.5rem auto 3rem; color: #30343b }
+/* Shared article lists and pagination for every theme and listing route. */
+.article-listing { max-width: 60rem; margin: 1.5rem auto 3rem; color: #30343b }
 .listing-heading { margin-bottom: 1.75rem }
 .listing-heading h1 { margin: 0 0 .35rem; font-size: 2.1rem; line-height: 1.3; font-weight: 650; letter-spacing: -.035em }
 .listing-heading p { margin: 0; color: #737982; font-size: .95rem }
-.listing-tools { position: relative; margin-bottom: 1.1rem }
-.listing-query { display: flex; align-items: center; gap: .65rem; width: min(27rem, calc(100% - 7rem)); min-height: 2.6rem; padding: 0 .8rem; border: 1px solid #d9dde2; border-radius: .3rem; background: #fff; color: #7b818a }
+.listing-back { display: inline-block; margin-bottom: .75rem; color: #737982; font-size: .85rem; text-decoration: none }
+.listing-back:hover { color: #245887; text-decoration: underline }
+.listing-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem }
+.listing-query { display: flex; align-items: center; gap: .65rem; width: min(27rem, 100%); min-width: 0; min-height: 2.6rem; padding: 0 .8rem; border: 1px solid #d9dde2; border-radius: .3rem; background: #fff; color: #7b818a }
 .listing-query input { width: 100%; min-width: 0; padding: .55rem 0; border: 0; outline: 0; background: transparent; color: #30343b; font: inherit; font-size: .9rem }
 .listing-query input::placeholder { color: #858b94 }
 .listing-query:focus-within { border-color: #245887; outline: 2px solid #245887; outline-offset: 2px }
 .listing-tools svg { width: 1rem; height: 1rem; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
-.listing-filters > summary { position: absolute; top: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.6rem; padding: .45rem .8rem; border: 1px solid #d9dde2; border-radius: .3rem; background: #fff; color: #515963; font-size: .9rem; list-style: none; cursor: pointer }
-.listing-filters > summary::-webkit-details-marker { display: none }
-.listing-filters > summary:hover, .listing-filters[open] > summary { color: #245887; border-color: #9bafc0; background: #f6f9fb }
-.listing-filters > summary:focus-visible, .listing-filter-panel :focus-visible { outline: 2px solid #245887; outline-offset: 2px }
-.filter-count { min-width: 1.2rem; padding: 0 .25rem; border-radius: 1rem; background: #245887; color: #fff; text-align: center; font-size: .7rem; line-height: 1.2rem }
-.filter-count[hidden] { display: none }
-.listing-filter-panel { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem 1.25rem; margin-top: 1rem; padding: 1.25rem; border: 1px solid #e2e6eb; border-radius: .35rem; background: #f8f9fb }
-.listing-filter-panel label { display: flex; flex-direction: column; gap: .35rem; min-width: 0; color: #646d78; font-size: .78rem }
-.listing-filter-panel input, .listing-filter-panel select { width: 100%; min-width: 0; min-height: 2.4rem; padding: .4rem .6rem; border: 1px solid #d9dde2; border-radius: .25rem; background: #fff; color: #30343b; font: inherit; font-size: .85rem }
-.listing-filter-panel button { justify-self: end; align-self: end; min-height: 2.4rem; padding: .4rem 0; border: 0; background: transparent; color: #566d82; font: inherit; font-size: .85rem; cursor: pointer; text-decoration: underline; text-underline-offset: .2em }
-.listing-status { margin: 0; padding-bottom: .8rem; border-bottom: 1px solid #e4e7eb; color: #7a818a; font-size: .78rem }
-.all-posts .post-list { display: block; margin: 0; padding: 0 }
-.all-posts .post-list > li { display: grid; grid-template-columns: 6.5rem minmax(0,1fr); gap: 2rem; padding: 1.65rem 0; border: 0; border-bottom: 1px solid #e4e7eb; border-radius: 0; background: transparent }
-.all-posts .post-list time { display: block; margin: 0; padding-top: .25rem; color: #727983; font-size: .8rem; font-variant-numeric: tabular-nums }
-.all-posts .post-list h2 { margin: 0; font-size: 1.4rem; line-height: 1.45; font-weight: 500; letter-spacing: -.02em }
-.all-posts .post-list h2 a { color: #30343b; text-decoration: none; transition: color .15s }
-.all-posts .post-list h2 a:hover, .all-posts .post-list h2 a:focus-visible { color: #245887; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px }
-.all-posts .post-tags { min-height: 0; gap: .35rem; margin-top: .5rem }
-.all-posts .post-tags:empty, .all-posts .post-description:empty { display: none }
-.all-posts .post-tags a { padding: .08rem .4rem; border-color: #dde1e6; border-radius: .2rem; background: transparent; color: #77808a; font-size: .65rem; line-height: 1.65; text-decoration: none }
-.all-posts .post-tags a:hover, .all-posts .post-tags a:focus-visible { border-color: #9bafc0; color: #245887; background: #f4f7fa }
-.all-posts .post-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 0; margin: .65rem 0 0; color: #5f6670; font-size: .95rem; line-height: 1.8 }
-.all-posts .pagination { margin: 2rem 0 0; gap: .35rem }
-.all-posts .pagination button, .all-posts .pagination span { min-width: 2.15rem; padding: .3rem .6rem; border-color: transparent; border-radius: .25rem; background: transparent; color: #6c7682; font-size: .85rem }
-.all-posts .pagination button:hover:not(:disabled) { background: #edf2f6; color: #245887 }
-.all-posts .pagination [aria-current="page"] { background: #edf2f6; color: #245887; font-weight: 600 }
-.all-posts .pagination button:disabled { opacity: .3 }
+.listing-sort { display: flex; align-items: center; gap: .55rem; flex-shrink: 0; min-height: 2.6rem; padding: 0 .65rem; border: 1px solid #d9dde2; border-radius: .3rem; background: #fff; color: #727983 }
+.listing-sort select { width: 100%; min-width: 0; min-height: 2.6rem; padding: .4rem .15rem; border: 0; outline: 0; background: transparent; color: #515963; font: inherit; font-size: .85rem; cursor: pointer }
+.listing-sort:focus-within { border-color: #245887; outline: 2px solid #245887; outline-offset: 2px }
+.listing-status { margin: 0; padding-bottom: .8rem; color: #7a818a; font-size: .78rem }
+.article-listing .post-list { display: block; margin: 0; padding: 0; list-style: none; border-top: 1px solid #e4e7eb }
+.article-listing .post-list > li { display: grid; grid-template-columns: 6.5rem minmax(0,1fr); gap: 2rem; padding: 1.65rem 0; border: 0; border-bottom: 1px solid #e4e7eb; border-radius: 0; background: transparent; min-width: 0 }
+.article-listing .post-list time { display: block; margin: 0; padding-top: .25rem; color: #727983; font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap }
+.article-listing .post-list h2 { margin: 0; font-size: 1.4rem; line-height: 1.45; font-weight: 500; letter-spacing: -.02em; overflow-wrap: anywhere }
+.article-listing .post-list h2 a { color: #30343b; text-decoration: none; transition: color .15s }
+.article-listing .post-list h2 a:hover, .article-listing .post-list h2 a:focus-visible { color: #245887; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px }
+.article-listing .post-tags { display: flex; flex-wrap: wrap; min-height: 0; gap: .35rem; margin-top: .5rem }
+.article-listing .post-tags:empty, .article-listing .post-description:empty { display: none }
+.article-listing .post-tags a { display: inline-block; border: 1px solid; padding: .08rem .4rem; border-color: #dde1e6; border-radius: .2rem; background: transparent; color: #77808a; font-size: .65rem; line-height: 1.65; text-decoration: none }
+.article-listing .post-tags a:hover, .article-listing .post-tags a:focus-visible { border-color: #9bafc0; color: #245887; background: #f4f7fa }
+.article-listing .post-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 0; margin: .65rem 0 0; color: #5f6670; font-size: .95rem; line-height: 1.8; overflow-wrap: anywhere }
+.article-listing .pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin: 2rem 0 0; gap: .35rem }
+.article-listing .pagination:empty { display: none }
+.article-listing .pagination a, .article-listing .pagination button, .article-listing .pagination span { display: inline-block; min-width: 2.15rem; margin: 0; padding: .3rem .6rem; border: 1px solid transparent; border-radius: .25rem; background: transparent; color: #6c7682; font: inherit; font-size: .85rem; text-align: center; text-decoration: none }
+.article-listing .pagination a, .article-listing .pagination button { cursor: pointer }
+.article-listing .pagination a:hover, .article-listing .pagination button:hover:not(:disabled) { background: #edf2f6; color: #245887 }
+.article-listing .pagination [aria-current="page"] { background: #edf2f6; color: #245887; font-weight: 600 }
+.article-listing .pagination [aria-disabled="true"], .article-listing .pagination button:disabled { opacity: .3; cursor: default }
+.article-listing .pagination .pagination-gap { min-width: 1rem; padding-inline: .25rem }
+.article-listing .pagination a:focus-visible, .article-listing .pagination button:focus-visible { outline: 2px solid #245887; outline-offset: 2px }
 .listing-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0 }
 @media (max-width: 600px) {
-  .all-posts { margin-top: 1rem }
+  .article-listing { margin-top: 1rem }
   .listing-heading h1 { font-size: 1.8rem }
-  .listing-filter-panel { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; padding: 1rem }
-  .all-posts .post-list > li { grid-template-columns: minmax(0,1fr); gap: .45rem; padding: 1.35rem 0 }
-  .all-posts .post-list time { padding: 0; font-size: .75rem }
-  .all-posts .post-list h2 { font-size: 1.2rem }
-  .all-posts .post-description { font-size: .9rem }
+  .listing-tools { flex-direction: column; align-items: stretch; gap: .7rem }
+  .listing-query { width: 100% }
+  .listing-sort { align-self: flex-end; max-width: 100% }
+  .article-listing .post-list > li { grid-template-columns: minmax(0,1fr); gap: .45rem; padding: 1.35rem 0 }
+  .article-listing .post-list time { padding: 0; font-size: .75rem }
+  .article-listing .post-list h2 { font-size: 1.2rem }
+  .article-listing .post-description { font-size: .9rem }
 }

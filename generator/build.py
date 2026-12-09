@@ -248,8 +248,7 @@ def build(out, temp):
             paginated_listing(out, Path(key) / term_slug(name), f'{label}：{name}',
                               selected, back=dict(url=f'{BASE}/{key}/', label=f'全部{label}'))
         page(out, key, label, 'terms.html', terms=terms, kind=key)
-    page(out, 'archive', '全部', 'archive.html', posts=cards, page_size=PAGE_SIZE,
-         filters={key: sorted(groups[key]) for key in groups})
+    page(out, 'archive', '全部', 'archive.html', posts=cards, page_size=PAGE_SIZE)
     # Preserve old search and archive-page bookmarks with one article browser.
     old_routes = ['search'] + [f'archive/page/{number}' for number in
                               range(2, (len(cards) + PAGE_SIZE - 1) // PAGE_SIZE + 1)]

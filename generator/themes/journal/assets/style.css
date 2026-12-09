@@ -30,27 +30,10 @@ aside { position: sticky; top: 1rem; align-self: start; max-height: 92vh; overfl
 aside ul { padding-left: 1.3rem }
 time, .meta { color: #555; font-size: .9em }
 input { padding: .55rem; width: min(100%,32rem); font: inherit }
-.post-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; list-style: none; padding: 0 }
-.post-list > li { padding: 1.5rem; border: 1px solid #dce3ec; border-radius: .5rem; background: white; min-width: 0 }
-.post-list time { display: block; margin-bottom: .75rem; white-space: nowrap }
-.post-list h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere }
-.post-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; min-height: 1.6rem }
-.post-tags a { display: inline-block; padding: .1rem .5rem; border: 1px solid #cbd3da; border-radius: .2rem; background: #f5f7f9; font-size: .85em; text-decoration: none }
-.post-tags a:hover, .post-tags a:focus-visible { background: #e8eef3; text-decoration: underline }
-.post-description { margin: .5rem 0 0; min-height: 1.7em; color: #555; overflow-wrap: anywhere }
-.pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .4rem; margin: 2rem 0 }
-.pagination:empty { display: none }
-.pagination a, .pagination button, .pagination span { display: inline-block; min-width: 2.3rem; margin: 0; padding: .35rem .7rem; border: 1px solid #cbd3da; border-radius: .2rem; background: #f5f7f9; color: #245887; font: inherit; text-align: center; text-decoration: none }
-.pagination a, .pagination button { cursor: pointer }
-.pagination [aria-current="page"] { background: #245887; border-color: #245887; color: white; font-weight: bold }
-.pagination [aria-disabled="true"], .pagination button:disabled { opacity: .4; cursor: default }
-.pagination .pagination-gap { border-color: transparent; background: transparent; padding-inline: .25rem; min-width: 1rem; color: #555 }
-.pagination a:focus-visible, .pagination button:focus-visible { outline: 2px solid #245887; outline-offset: 2px }
 @media(max-width:1100px) {
   .reading { display: flex; flex-direction: column }
   .reading aside { order: -1; position: static; max-height: none }
 }
-@media(max-width:850px) { .post-list { grid-template-columns: minmax(0,1fr) } }
 @media(max-width:700px) {
   .site-shell { display: block; padding: 1.25rem }
   .site-sidebar { position: static; margin-bottom: 2rem }

@@ -1,8 +1,13 @@
 {% extends 'base.html' %}
 {% from 'cards.html' import cards %}
+{% block styles %}<link rel="stylesheet" href="{{ base }}/assets/listings.css">{% endblock %}
 {% block content %}
-{% if back %}<a href="{{ back.url }}">{{ back.label }}</a>{% endif %}
-<h1>{{ title }}</h1>
+<section class="article-listing" aria-labelledby="listing-title">
+<div class="listing-heading">
+{% if back %}<a class="listing-back" href="{{ back.url }}">← {{ back.label }}</a>{% endif %}
+<h1 id="listing-title">{{ title }}</h1>
+</div>
 <ul class="post-list">{{ cards(posts) }}</ul>
 {% include 'pagination.html' %}
+</section>
 {% endblock %}
