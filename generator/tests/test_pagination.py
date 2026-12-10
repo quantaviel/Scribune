@@ -92,7 +92,7 @@ class PaginationTest(unittest.TestCase):
                             current = Path(following[len(base):].strip('/'))
                             number += 1
                         self.assertEqual(seen, [base + f'/posts/post-{n:02}/' for n in reversed(range(11))])
-                    search = (output / 'archive/index.html').read_text()
+                    search = (output / 'all-posts/index.html').read_text()
                     self.assertIn(f'data-page-size="{size or 10}"', search)
             for invalid in [0, -1, True, '10']:
                 config['posts_per_page'] = invalid

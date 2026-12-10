@@ -53,7 +53,7 @@ TEMPLATES = Environment(
 )
 # Complete themes are required; no cross-theme template fallback.
 for name in ('base.html', 'post.html', 'listing.html', 'terms.html',
-             'archive.html', 'cards.html', 'pagination.html'):
+             'all-posts.html', 'cards.html', 'pagination.html'):
     TEMPLATES.get_template(name)
 if not (THEME_DIR / 'assets' / 'style.css').is_file():
     raise ValueError(f'主题缺少 assets/style.css：{THEME}')
@@ -63,7 +63,7 @@ TEMPLATES.globals.update(
     theme_url=f'{BASE}/theme', article_classes=' '.join(ARTICLE_CLASSES),
     navigation=[dict(url=f'{BASE}/{path}', label=label)
                 for path, label in [('', '首页'), ('tags/', '标签'),
-                                    ('categories/', '分类'), ('archive/', '全部')]],
+                                    ('categories/', '分类'), ('all-posts/', '全部')]],
 )
 
 
@@ -248,17 +248,14 @@ def build(out, temp):
             paginated_listing(out, Path(key) / term_slug(name), f'{label}：{name}',
                               selected, back=dict(url=f'{BASE}/{key}/', label=f'全部{label}'))
         page(out, key, label, 'terms.html', terms=terms, kind=key)
-    page(out, 'archive', '全部', 'archive.html', posts=cards, page_size=PAGE_SIZE)
-    # Preserve old search and archive-page bookmarks with one article browser.
-    old_routes = ['search'] + [f'archive/page/{number}' for number in
-                              range(2, (len(cards) + PAGE_SIZE - 1) // PAGE_SIZE + 1)]
-    for route in old_routes:
-        redirect = out / route / 'index.html'
-        redirect.parent.mkdir(parents=True)
-        redirect.write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
-                            f'<meta http-equiv="refresh" content="0;url={BASE}/archive/">'
-                            f'<title>全部文章</title><a href="{BASE}/archive/">全部文章</a></html>',
-                            encoding='utf-8')
+    page(out, 'all-posts', '全部', 'all-posts.html', posts=cards, page_size=PAGE_SIZE)
+    # Keep the existing search shortcut pointed at the article browser.
+    redirect = out / 'search' / 'index.html'
+    redirect.parent.mkdir(parents=True)
+    redirect.write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+                        f'<meta http-equiv="refresh" content="0;url={BASE}/all-posts/">'
+                        f'<title>全部文章</title><a href="{BASE}/all-posts/">全部文章</a></html>',
+                        encoding='utf-8')
     (out / 'search.json').write_text(json.dumps(posts, ensure_ascii=False))
 
 

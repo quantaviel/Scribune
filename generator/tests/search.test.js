@@ -30,7 +30,7 @@ class Element {
   scrollIntoView() {}
 }
 
-function start({url = 'https://example.com/journal/archive/', data = posts, fetcher} = {}) {
+function start({url = 'https://example.com/journal/all-posts/', data = posts, fetcher} = {}) {
   const fields = Object.fromEntries(['q', 'sort'].map(name => [name, new Element()]));
   fields.sort.value = 'default';
   const form = new Element();
@@ -88,7 +88,7 @@ test('search and order changes sort before pagination and reset to page one', as
 test('publication date sorts keep ties stable; URLs retain only search and supported sort', async () => {
   const tied = {...posts[3], date: posts[1].date};
   const data = [posts[0], posts[1], tied, posts[2]];
-  const view = start({data, url: 'https://example.com/journal/archive/?sort=date-desc&tag=JS&category=技术&date=created&from=2026-12-08&to=2026-12-08'});
+  const view = start({data, url: 'https://example.com/journal/all-posts/?sort=date-desc&tag=JS&category=技术&date=created&from=2026-12-08&to=2026-12-08'});
   await view.ready;
   assert.deepEqual(view.urls(), [posts[2].url, posts[1].url]);
   assert.equal(view.context.location.search, '?sort=date-desc');
@@ -102,7 +102,7 @@ test('publication date sorts keep ties stable; URLs retain only search and suppo
   await view.change({q: 'ALPHA'});
   assert.equal(view.context.location.searchParams.get('q'), 'ALPHA');
   assert.equal(view.context.location.searchParams.get('sort'), 'date-asc');
-  const invalid = start({url: 'https://example.com/journal/archive/?sort=__proto__&q=alpha&tag=Math'});
+  const invalid = start({url: 'https://example.com/journal/all-posts/?sort=__proto__&q=alpha&tag=Math'});
   await invalid.ready;
   assert.equal(invalid.fields.sort.value, 'default');
   assert.equal(invalid.context.location.search, '?q=alpha');
@@ -113,7 +113,7 @@ test('title ordering uses Chinese collation, natural numbers and stable case-ins
   const data = ['教程10', '资料1', '教程2', '笔记1', '教程1'].map((title, number) => ({
     ...posts[0], title, url: `/journal/posts/chinese-${number}/`,
   }));
-  const view = start({data, url: 'https://example.com/journal/archive/?sort=title'});
+  const view = start({data, url: 'https://example.com/journal/all-posts/?sort=title'});
   await view.ready;
   assert.deepEqual(view.urls(), [data[3].url, data[4].url]);
   assert.match(view.status.textContent, /按标题排列/);
@@ -124,7 +124,7 @@ test('title ordering uses Chinese collation, natural numbers and stable case-ins
   const letters = ['alpha10', 'ALPHA2', 'alpha2', 'Beta'].map((title, number) => ({
     ...posts[0], title, url: `/journal/posts/letter-${number}/`,
   }));
-  const alphabetical = start({data: letters, url: 'https://example.com/journal/archive/?sort=title'});
+  const alphabetical = start({data: letters, url: 'https://example.com/journal/all-posts/?sort=title'});
   await alphabetical.ready;
   assert.deepEqual(alphabetical.urls(), [letters[1].url, letters[2].url]);
   alphabetical.pagination.children.find(button => button.attributes['aria-label'] === '下一页').fire('click');

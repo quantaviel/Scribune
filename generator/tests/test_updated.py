@@ -42,7 +42,7 @@ class UpdatedTest(unittest.TestCase):
                 self.assertEqual([p['title'] for p in data], ['same-day', 'old', 'new'])
                 self.assertEqual(data[1]['updated_display'], '2026-12-08 09:00:00')
                 self.assertEqual(data[2]['updated'], data[2]['date'])
-                for page in [output / 'index.html', output / 'archive/index.html',
+                for page in [output / 'index.html', output / 'all-posts/index.html',
                              *output.glob('tags/*/index.html'),
                              *output.glob('categories/*/index.html')]:
                     html = page.read_text()

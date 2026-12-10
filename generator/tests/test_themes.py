@@ -64,7 +64,7 @@ class ThemesTest(unittest.TestCase):
                         routes = {p.relative_to(output).as_posix() for p in output.rglob('index.html')}
                         index = json.loads((output / 'search.json').read_text())
                         snapshots.append((routes, index))
-                        self.assertTrue({'index.html', 'page/2/index.html', 'archive/index.html',
+                        self.assertTrue({'index.html', 'page/2/index.html', 'all-posts/index.html',
                                          'posts/无标题章节/index.html'} <= routes)
                         self.assertEqual(index[0]['title'], '标题 & <测试>')
                         for post in index:
@@ -88,18 +88,18 @@ class ThemesTest(unittest.TestCase):
                         self.assertIn('rel="prev"', article)
                         no_heading = (output / 'posts/无标题章节/index.html').read_text()
                         self.assertNotIn('data-contents', no_heading)
-                        search = (output / 'archive/index.html').read_text()
+                        search = (output / 'all-posts/index.html').read_text()
                         self.assertIn('data-search-input', search)
                         self.assertIn('data-page-size="2"', search)
                         self.assertEqual(search.count('data-post-url='), 3)
-                        self.assertIn('>全部</a>', home)
+                        self.assertIn(f'href="{base}/all-posts/">全部</a>', home)
                         self.assertNotIn('>归档</a>', home)
                         self.assertNotIn('>搜索</a>', home)
                         self.assertNotIn('修改', article)
                         self.assertEqual(index[0]['updated'], index[0]['date'])
                         self.assertEqual(index[0]['category'], '技术')
-                        self.assertIn('http-equiv="refresh"', (output / 'search/index.html').read_text())
-                        self.assertIn('http-equiv="refresh"', (output / 'archive/page/2/index.html').read_text())
+                        self.assertIn(f'content="0;url={base}/all-posts/"', (output / 'search/index.html').read_text())
+                        self.assertFalse((output / 'archive').exists())
                         # Every generated local link, image and script must resolve.
                         for path in output.rglob('*.html'):
                             parser = Elements()
