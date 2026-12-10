@@ -20,6 +20,20 @@ ROOT = Path(__file__).resolve().parent
 CONTENT = Path(os.environ.get('BLOG_CONTENT_DIR', ROOT / 'examples' / 'content')).resolve()
 OUTPUT = Path(os.environ.get('BLOG_OUTPUT_DIR', ROOT / 'public')).resolve()
 CONFIG = json.loads(Path(os.environ.get('BLOG_CONFIG', ROOT / 'examples' / 'site.json')).read_text(encoding='utf-8'))
+LANGUAGE = CONFIG.get('language', 'en')
+if LANGUAGE not in ('en', 'zh-CN'):
+    raise ValueError('language must be en or zh-CN')
+MESSAGES = json.loads((ROOT / 'locales' / f'{LANGUAGE}.json').read_text(encoding='utf-8'))
+
+
+def t(key, **values):
+    message = MESSAGES[key]
+    if isinstance(message, dict):
+        plural = 'one' if LANGUAGE == 'en' and values['count'] == 1 else 'other'
+        message = message[plural]
+    return message.format(**values)
+
+
 PAGE_SIZE = CONFIG.get('posts_per_page', 10)
 if type(PAGE_SIZE) is not int or PAGE_SIZE < 1:
     raise ValueError('posts_per_page 应为正整数')
@@ -59,11 +73,12 @@ if not (THEME_DIR / 'assets' / 'style.css').is_file():
     raise ValueError(f'主题缺少 assets/style.css：{THEME}')
 TEMPLATES.globals.update(
     site=CONFIG, base=BASE, icon_url=ICON_URL, theme=THEME,
+    language=LANGUAGE, messages=MESSAGES, t=t,
     custom_style=CUSTOM_ASSETS != ROOT / 'assets' and (CUSTOM_ASSETS / 'style.css').is_file(),
     theme_url=f'{BASE}/theme', article_classes=' '.join(ARTICLE_CLASSES),
     navigation=[dict(url=f'{BASE}/{path}', label=label)
-                for path, label in [('', '首页'), ('tags/', '标签'),
-                                    ('categories/', '分类'), ('all-posts/', '全部')]],
+                for path, label in [('', t('recent')), ('tags/', t('tags')),
+                                    ('categories/', t('categories')), ('all-posts/', t('all_posts'))]],
 )
 
 
@@ -123,17 +138,17 @@ def pagination(path, number, total):
                              rel=rel, current=target == number and text == str(target),
                              gap=False))
     if total > 1:
-        control('第一页', '<<', 1, number > 1)
-        control('上一页', '<', number - 1, number > 1, 'prev')
+        control(t('first_page'), '<<', 1, number > 1)
+        control(t('previous_page'), '<', number - 1, number > 1, 'prev')
         first, last = max(1, number - 3), min(total, number + 3)
         if first > 1:
             controls.append(dict(gap=True))
         for target in range(first, last + 1):
-            control(f'第 {target} 页', str(target), target)
+            control(t('page_number', number=target), str(target), target)
         if last < total:
             controls.append(dict(gap=True))
-        control('下一页', '>', number + 1, number < total, 'next')
-        control('最后一页', '>>', total, number < total)
+        control(t('next_page'), '>', number + 1, number < total, 'next')
+        control(t('last_page'), '>>', total, number < total)
     return controls
 
 
@@ -227,14 +242,14 @@ def build(out, temp):
     for i, post in enumerate(cards):
         article = articles.pop(post['url'])
         neighbors = []
-        for j, rel, label in [(i + 1, 'prev', '上一篇'), (i - 1, 'next', '下一篇')]:
+        for j, rel, label in [(i + 1, 'prev', t('previous_post')), (i - 1, 'next', t('next_post'))]:
             if 0 <= j < len(cards):
                 neighbors.append(dict(cards[j], rel=rel, label=label))
         page(out, article.pop('dest'), post['title'], 'post.html',
              post=post, neighbors=neighbors, **article)
-    paginated_listing(out, '', '最近文章', cards)
+    paginated_listing(out, '', t('recent'), cards)
     cards_by_url = {post['url']: post for post in cards}
-    for key, label in [('tags', '标签'), ('categories', '分类')]:
+    for key, title_key in [('tags', 'tag_title'), ('categories', 'category_title')]:
         terms = []
         largest = max((len(items) for items in groups[key].values()), default=1)
         ordered = sorted(groups[key].items(),
@@ -245,16 +260,16 @@ def build(out, temp):
                               size=f'{1 + 1.4 * len(items) / largest:.2f}'))
             selected = [cards_by_url[item['url']] for item in
                         sorted(items, key=lambda post: (post['updated_sort'], post['date']), reverse=True)]
-            paginated_listing(out, Path(key) / term_slug(name), f'{label}：{name}',
-                              selected, back=dict(url=f'{BASE}/{key}/', label=f'全部{label}'))
-        page(out, key, label, 'terms.html', terms=terms, kind=key)
-    page(out, 'all-posts', '全部', 'all-posts.html', posts=cards, page_size=PAGE_SIZE)
+            paginated_listing(out, Path(key) / term_slug(name), t(title_key, name=name),
+                              selected, back=dict(url=f'{BASE}/{key}/', label=t(f'all_{key}')))
+        page(out, key, t(key), 'terms.html', terms=terms, kind=key)
+    page(out, 'all-posts', t('all_posts'), 'all-posts.html', posts=cards, page_size=PAGE_SIZE)
     # Keep the existing search shortcut pointed at the article browser.
     redirect = out / 'search' / 'index.html'
     redirect.parent.mkdir(parents=True)
-    redirect.write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+    redirect.write_text(f'<!doctype html><html lang="{LANGUAGE}"><meta charset="utf-8">'
                         f'<meta http-equiv="refresh" content="0;url={BASE}/all-posts/">'
-                        f'<title>全部文章</title><a href="{BASE}/all-posts/">全部文章</a></html>',
+                        f'<title>{t("all_posts")}</title><a href="{BASE}/all-posts/">{t("all_posts")}</a></html>',
                         encoding='utf-8')
     (out / 'search.json').write_text(json.dumps(posts, ensure_ascii=False))
 

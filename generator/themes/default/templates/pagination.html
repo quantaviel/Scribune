@@ -1,7 +1,7 @@
 {% if pagination %}
-<nav class="pagination" aria-label="文章分页">
+<nav class="pagination" aria-label="{{ t('pagination') }}">
 {% for item in pagination %}
-{% if item.gap %}<span class="pagination-gap" aria-label="省略页码">…</span>
+{% if item.gap %}<span class="pagination-gap" aria-label="{{ t('page_gap') }}">…</span>
 {% elif item.url %}<a aria-label="{{ item.label }}"{% if item.rel %} rel="{{ item.rel }}"{% endif %}{% if item.current %} aria-current="page"{% endif %} href="{{ item.url }}">{{ item.text }}</a>
 {% else %}<span aria-label="{{ item.label }}" aria-disabled="true">{{ item.text }}</span>{% endif %}
 {% endfor %}

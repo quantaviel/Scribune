@@ -27,8 +27,9 @@ class UpdatedTest(unittest.TestCase):
                 'posts/same-day/index.md': '2026-12-08T02:00:00+00:00',
             }))
             config = json.loads((ROOT / 'examples/site.json').read_text())
-            for theme in ('default', 'journal'):
+            for theme, language in (('default', 'en'), ('journal', 'zh-CN')):
                 config['theme'] = theme
+                config['language'] = language
                 (root / 'site.json').write_text(json.dumps(config))
                 env = dict(os.environ, BLOG_CONTENT_DIR=str(root / 'content'),
                            BLOG_OUTPUT_DIR=str(root / 'output'), BLOG_BASE_PATH='',
@@ -49,8 +50,11 @@ class UpdatedTest(unittest.TestCase):
                     self.assertLess(html.index('>same-day</a>'), html.index('>old</a>'))
                     self.assertLess(html.index('>old</a>'), html.index('>new</a>'))
                 self.assertIn('2026-12-08 09:00:00', (output / 'posts/old/index.html').read_text())
-                self.assertIn('修改', (output / 'posts/same-day/index.html').read_text())
-                self.assertNotIn('修改', (output / 'posts/new/index.html').read_text())
+                updated_label = 'Updated: ' if language == 'en' else '修改：'
+                self.assertIn(f' · {updated_label}<time',
+                              (output / 'posts/same-day/index.html').read_text())
+                self.assertNotIn(f' · {updated_label}<time',
+                                 (output / 'posts/new/index.html').read_text())
 
 
 if __name__ == '__main__':

@@ -2,10 +2,10 @@
 {% block content %}
 <h1>{{ title }}</h1>
 {% if kind == 'tags' %}
-{% if terms %}<nav class="tag-cloud" aria-label="文章标签">
-{% for term in terms %}<a id="{{ term.name }}" href="{{ term.url }}" style="font-size:{{ term.size }}rem" aria-label="{{ term.name }}（{{ term.count }} 篇文章）" title="{{ term.name }}（{{ term.count }} 篇文章）">{{ term.name }}</a>{% endfor %}
-</nav>{% else %}<p>暂无标签</p>{% endif %}
+{% if terms %}<nav class="tag-cloud" aria-label="{{ t('post_tags') }}">
+{% for term in terms %}<a id="{{ term.name }}" href="{{ term.url }}" style="font-size:{{ term.size }}rem" aria-label="{{ t('term_count', name=term.name, count=t('post_count', count=term.count)) }}" title="{{ t('term_count', name=term.name, count=t('post_count', count=term.count)) }}">{{ term.name }}</a>{% endfor %}
+</nav>{% else %}<p>{{ t('no_tags') }}</p>{% endif %}
 {% else %}
-{% if terms %}<ul>{% for term in terms %}<li><a id="{{ term.name }}" href="{{ term.url }}">{{ term.name }}</a> <span class="meta">（{{ term.count }} 篇文章）</span></li>{% endfor %}</ul>{% else %}<p>暂无分类</p>{% endif %}
+{% if terms %}<ul>{% for term in terms %}<li><a id="{{ term.name }}" href="{{ term.url }}">{{ term.name }}</a> <span class="meta">{{ t('count_label', count=t('post_count', count=term.count)) }}</span></li>{% endfor %}</ul>{% else %}<p>{{ t('no_categories') }}</p>{% endif %}
 {% endif %}
 {% endblock %}

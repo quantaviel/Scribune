@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ language }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,10 +15,12 @@
 </head>
 <body data-theme="{{ theme }}">
 <header><strong>{{ site.title }}</strong>{% if site.get('subtitle') %}<p class="meta">{{ site.subtitle }}</p>{% endif %}
-<nav aria-label="站点导航">{% for item in navigation %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</nav>
+<nav aria-label="{{ t('site_navigation') }}">{% for item in navigation %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</nav>
 </header>
 <main>{% block content %}{% endblock %}</main>
-<footer class="site-footer">Powered by <a href="https://github.com/quantaviel/Scribune">Scribune</a></footer>
+<footer class="site-footer">{{ t('powered_by') }} <a href="https://github.com/quantaviel/Scribune">Scribune</a></footer>
+<script id="ui-messages" type="application/json">{{ messages|tojson }}</script>
+<script defer src="{{ base }}/assets/i18n.js"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -20,8 +20,8 @@ for (const code of document.querySelectorAll('[data-article] pre > code')) {
   const button = document.createElement('button');
   button.className = 'copy-code';
   button.type = 'button';
-  button.textContent = '复制';
-  button.setAttribute('aria-label', '复制代码');
+  button.textContent = uiText('copy');
+  button.setAttribute('aria-label', uiText('copy_code'));
   button.setAttribute('aria-live', 'polite');
   pre.before(wrapper);
   wrapper.append(button, pre);
@@ -31,12 +31,12 @@ for (const code of document.querySelectorAll('[data-article] pre > code')) {
     button.disabled = true;
     try {
       await navigator.clipboard.writeText(code.textContent);
-      button.textContent = '已复制';
+      button.textContent = uiText('copied');
     } catch {
-      button.textContent = '复制失败，请重试';
+      button.textContent = uiText('copy_failed');
     } finally {
       button.disabled = false;
-      reset = setTimeout(() => { button.textContent = '复制'; }, 2000);
+      reset = setTimeout(() => { button.textContent = uiText('copy'); }, 2000);
     }
   });
 }

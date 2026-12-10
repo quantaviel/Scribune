@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="reading">
-<aside>{% if toc %}<details open data-contents><summary>文章目录</summary>{{ toc }}</details>{% endif %}</aside>
+<aside>{% if toc %}<details open data-contents><summary>{{ t('contents') }}</summary>{{ toc }}</details>{% endif %}</aside>
 <article class="{{ article_classes }}" data-article>
 <h1>{{ rendered_title }}</h1>
-<p class="meta">创建：<time datetime="{{ post.date }}">{{ post.date }}</time>{% if post.updated != post.date %} · 修改：<time datetime="{{ post.updated }}">{{ post.updated_display }}</time>{% endif %}{% for key, label in [('tags', '标签'), ('categories', '分类')] %}{% if terms[key] %} · {{ label }}：{% for term in terms[key] %}<a href="{{ term.url }}">{{ term.name }}</a>{% if not loop.last %}、{% endif %}{% endfor %}{% endif %}{% endfor %}</p>
+<p class="meta">{{ t('published_label') }}<time datetime="{{ post.date }}">{{ post.date }}</time>{% if post.updated != post.date %} · {{ t('updated_label') }}<time datetime="{{ post.updated }}">{{ post.updated_display }}</time>{% endif %}{% for key, label in [('tags', 'tags_label'), ('categories', 'categories_label')] %}{% if terms[key] %} · {{ t(label) }}{% for term in terms[key] %}<a href="{{ term.url }}">{{ term.name }}</a>{% if not loop.last %}{{ t('list_separator') }}{% endif %}{% endfor %}{% endif %}{% endfor %}</p>
 {{ body }}
-{% if neighbors %}<nav class="neighbors" aria-label="相邻文章">{% for item in neighbors %}<a rel="{{ item.rel }}" href="{{ item.url }}">{{ item.label }}：{{ item.title }}</a>{% endfor %}</nav>{% endif %}
+{% if neighbors %}<nav class="neighbors" aria-label="{{ t('adjacent_posts') }}">{% for item in neighbors %}<a rel="{{ item.rel }}" href="{{ item.url }}">{{ t('neighbor_label', label=item.label, title=item.title) }}</a>{% endfor %}</nav>{% endif %}
 </article>
 </div>
 {% endblock %}

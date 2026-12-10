@@ -8,6 +8,8 @@
 
 首页默认按修改时间排序，修改时间依据 GitHub 推送事件记录。初始修改时间等于创建日期，文章页仅在修改后展示修改时间。所有文章列表采用统一样式；“全部”页支持标题与正文搜索，以及默认、标题、发布时间升序和降序四种排序。
 
+网站界面默认使用英文；在站点配置 `site.json` 中将 `language` 设置为 `en` 或 `zh-CN` 可切换英文／简体中文，重新构建后生效。文章内容与作者填写的标签、分类名称保持原文。
+
 ## 仓库布局
 
 | 路径 | 职责与说明 |
@@ -53,7 +55,7 @@ scribune upload
 
 ~~~bash
 python3 -m unittest discover -s generator/tests
-node --test generator/tests/search.test.js
+node --test generator/tests/*.test.js
 python3 -m unittest discover -s tools/deploy/tests
 python3 -m unittest discover -s tools/scribune/tests
 npm --prefix tools/scribune-plugin ci

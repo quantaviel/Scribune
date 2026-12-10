@@ -57,17 +57,17 @@ class PaginationTest(unittest.TestCase):
                             parser = Links()
                             parser.feed((output / current / 'index.html').read_text())
                             total = (11 + (size or 10) - 1) // (size or 10)
-                            numbered = [a for a in parser.links if a.get('aria-label', '').startswith('第 ')]
+                            numbered = [a for a in parser.links if a.get('aria-label', '').startswith('Page ')]
                             if total > 1:
                                 self.assertEqual([a['aria-label'] for a in numbered],
-                                                 [f'第 {n} 页' for n in range(max(1, number - 3), min(total, number + 3) + 1)])
+                                                 [f'Page {n}' for n in range(max(1, number - 3), min(total, number + 3) + 1)])
                                 html = (output / current / 'index.html').read_text()
                                 self.assertEqual(html.count('class="pagination-gap"'),
                                                  int(number - 3 > 1) + int(number + 3 < total))
                                 self.assertEqual([a['aria-label'] for a in numbered if a.get('aria-current') == 'page'],
-                                                 [f'第 {number} 页'])
-                                last = next((a for a in parser.links if a.get('aria-label') == '最后一页'), None)
-                                first = next((a for a in parser.links if a.get('aria-label') == '第一页'), None)
+                                                 [f'Page {number}'])
+                                last = next((a for a in parser.links if a.get('aria-label') == 'Last page'), None)
+                                first = next((a for a in parser.links if a.get('aria-label') == 'First page'), None)
                                 self.assertEqual(first is not None, number > 1)
                                 self.assertEqual(last is not None, number < total)
                                 for n, link in zip(range(max(1, number - 3), min(total, number + 3) + 1), numbered):

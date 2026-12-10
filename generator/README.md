@@ -18,6 +18,7 @@
 | `themes/` | 主题模板与样式 |
 | `requirements.txt` | Python 模板依赖 |
 | `examples/site.json` | 站点配置示例 |
+| `locales/` | 网站界面的英文与简体中文翻译字典 |
 | `examples/content/posts/` | 本地渲染示例文章 |
 | `templates/content/` | 内容仓库起始文件，包含固定发布工作流 |
 | `tests/` | 生成器测试 |
@@ -121,11 +122,12 @@ $$
 
 | 字段 | 示例默认值 | 说明 |
 |---|---|---|
-| title | 个人博客 | 页头与浏览器标题中的站点名称 |
+| title | My Blog | 页头与浏览器标题中的站点名称 |
 | subtitle | 省略 | 可选页头副标题 |
 | description | 省略 | 可选页面描述元数据 |
 | author | 省略 | 可选作者元数据 |
 | theme | default | 构建时选择 themes/ 下的主题，可选 default、journal |
+| language | en | 界面语言，可选 en（英文）、zh-CN（简体中文）；省略时默认英文 |
 | base_path | 空字符串 | 域名根目录留空，子路径使用 /blog |
 | posts_per_page | 10 | 所有文章列表每页显示的篇数，必须为正整数；省略时默认 10 |
 | favicon | favicon.svg | 相对于静态资源目录的 SVG、PNG 或 ICO 图标路径 |
@@ -133,6 +135,8 @@ $$
 | table_full_width | true | 表格铺满正文宽度 |
 | images_centered | true | 图片与图注居中 |
 | timezone | Asia/Shanghai | 首次 Git 提交时间使用的 IANA 时区 |
+
+在站点设置 `site.json` 中修改 `"language": "en"` 或 `"language": "zh-CN"`，重新构建后生效。语言设置适用于两个主题的导航、页面标题、搜索与排序、分页、文章元数据、目录和代码复制提示，同时设置 HTML 的 `lang`。文章标题、正文、摘要、标签／分类名称及自定义站点名称等作者内容保持原文。日期保留统一的 ISO 格式，时区仍由 `timezone` 控制。未知语言值会使构建失败，已有输出保持不变。
 
 | 环境变量 | 默认值 | 用途 |
 |---|---|---|
@@ -153,6 +157,8 @@ $$
 - **journal**：桌面端左侧站点导航、双列文章卡片和正文右侧目录；较窄屏幕目录放到正文上方，手机上导航和文章列表改为纵向布局。
 
 主题不改变文章内容格式、URL、排序、分页规则和搜索索引。服务器修改 `/etc/blog/site.json` 后，重新触发已有发布流程即可切换；首次升级须先安装 Jinja2 并升级固定的生成器版本。主题随生成器一起版本化，内容仓库无需增加文件。
+
+界面文案集中在 `locales/en.json` 与 `locales/zh-CN.json`。模板使用全局 `t(key, **values)`，浏览器脚本使用 `uiText(key, values)`；二者读取同一份语言字典。占位符使用 `{name}`，文章数量按语言处理单复数。`base.html` 将选定字典安全地嵌入 `#ui-messages`，并在其他脚本前加载 `assets/i18n.js`，无需额外请求翻译文件。
 
 每套主题为 `themes/<名称>/templates/` 与 `themes/<名称>/assets/`。主题名使用小写字母开头的小写字母、数字或连字符。复制一套完整主题开发即可；没有跨主题继承、模板回退或 Python 插件入口。主题资源输出到 `/theme/`（自动带 base_path），共用脚本和 KaTeX 输出到 `/assets/`。站点自定义 `style.css` 作为额外样式在主题之后加载，不再替代整份默认主题样式。
 

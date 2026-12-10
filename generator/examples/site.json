@@ -1,6 +1,7 @@
 {
   "theme": "default",
-  "title": "个人博客",
+  "language": "en",
+  "title": "My Blog",
   "base_path": "",
   "posts_per_page": 10,
   "favicon": "favicon.svg",

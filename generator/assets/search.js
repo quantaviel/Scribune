@@ -9,12 +9,12 @@ const cards = new Map(
 );
 const fields = Object.fromEntries(['q', 'sort'].map(name => [name, form.elements.namedItem(name)]));
 const orders = {
-  default: '按修改时间从新到旧排列',
-  title: '按标题排列',
-  'date-asc': '按发布日期从旧到新排列',
-  'date-desc': '按发布日期从新到旧排列',
+  default: uiText('sort_updated'),
+  title: uiText('sort_title'),
+  'date-asc': uiText('sort_date_asc'),
+  'date-desc': uiText('sort_date_desc'),
 };
-const titleOrder = new Intl.Collator('zh-CN', {numeric: true, sensitivity: 'base'});
+const titleOrder = new Intl.Collator(document.documentElement.lang, {numeric: true, sensitivity: 'base'});
 const params = new URLSearchParams(location.search);
 fields.q.value = params.get('q') || '';
 fields.sort.value = Object.keys(orders).includes(params.get('sort')) ? params.get('sort') : 'default';
@@ -40,12 +40,12 @@ function showPage(number) {
     });
     return control;
   }
-  pagination.append(button('第一页', '<<', 1, number === 1));
-  pagination.append(button('上一页', '<', number - 1, number === 1));
+  pagination.append(button(uiText('first_page'), '<<', 1, number === 1));
+  pagination.append(button(uiText('previous_page'), '<', number - 1, number === 1));
   function gap() {
     const marker = document.createElement('span');
     marker.className = 'pagination-gap';
-    marker.setAttribute('aria-label', '省略页码');
+    marker.setAttribute('aria-label', uiText('page_gap'));
     marker.textContent = '…';
     pagination.append(marker);
   }
@@ -53,11 +53,11 @@ function showPage(number) {
   const last = Math.min(total, number + 3);
   if (first > 1) gap();
   for (let target = first; target <= last; target++) {
-    pagination.append(button(`第 ${target} 页`, String(target), target));
+    pagination.append(button(uiText('page_number', {number: target}), String(target), target));
   }
   if (last < total) gap();
-  pagination.append(button('下一页', '>', number + 1, number === total));
-  pagination.append(button('最后一页', '>>', total, number === total));
+  pagination.append(button(uiText('next_page'), '>', number + 1, number === total));
+  pagination.append(button(uiText('last_page'), '>>', total, number === total));
 }
 async function search() {
   const current = ++request;
@@ -69,7 +69,7 @@ async function search() {
   if (fields.q.value.trim()) url.searchParams.set('q', fields.q.value.trim());
   if (order !== 'default') url.searchParams.set('sort', order);
   history.replaceState(null, '', url);
-  statusLine.textContent = '正在加载文章…';
+  statusLine.textContent = uiText('loading_posts');
   try {
     index ??= fetch(results.dataset.indexUrl).then(response => {
       if (!response.ok) throw Error();
@@ -84,11 +84,11 @@ async function search() {
     if (order === 'date-desc') matches.sort((a, b) => b.date.localeCompare(a.date));
     showPage(1);
     statusLine.textContent = matches.length
-      ? `共 ${matches.length} 篇文章，${orders[order]}`
-      : '没有找到匹配的文章';
+      ? uiText('results_status', {count: uiText('post_count', {count: matches.length}), order: orders[order]})
+      : uiText('no_results');
   } catch {
     index = undefined;
-    if (current === request) statusLine.textContent = '文章加载失败，请刷新页面重试';
+    if (current === request) statusLine.textContent = uiText('load_error');
   }
 }
 form.addEventListener('input', search);

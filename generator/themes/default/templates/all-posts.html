@@ -4,29 +4,29 @@
 {% block content %}
 <section class="article-listing" aria-labelledby="all-posts-title">
 <div class="listing-heading">
-<h1 id="all-posts-title">全部文章</h1>
-<p>这里收录了博客中的所有文章。</p>
+<h1 id="all-posts-title">{{ t('all_posts') }}</h1>
+<p>{{ t('all_posts_description') }}</p>
 </div>
 <form id="article-search" class="listing-tools" role="search">
 <label class="listing-query" for="search-input">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-<span class="listing-sr-only">搜索标题和正文</span><input id="search-input" name="q" type="search" placeholder="搜索标题或正文…" data-search-input>
+<span class="listing-sr-only">{{ t('search_label') }}</span><input id="search-input" name="q" type="search" placeholder="{{ t('search_placeholder') }}" data-search-input>
 </label>
 <label class="listing-sort" for="post-sort">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h8M4 18h4M18 10v10m-3-3 3 3 3-3"/></svg>
-<span class="listing-sr-only">排序</span>
+<span class="listing-sr-only">{{ t('sort_label') }}</span>
 <select id="post-sort" name="sort">
-<option value="default">默认</option>
-<option value="title">按照标题</option>
-<option value="date-asc">按照发布时间（从早到晚）</option>
-<option value="date-desc">按照发布时间（从晚到早）</option>
+<option value="default">{{ t('sort_default_label') }}</option>
+<option value="title">{{ t('sort_title_label') }}</option>
+<option value="date-asc">{{ t('sort_date_asc_label') }}</option>
+<option value="date-desc">{{ t('sort_date_desc_label') }}</option>
 </select>
 </label>
 </form>
-<p id="status" class="listing-status" role="status">共 {{ posts|length }} 篇文章，按修改时间从新到旧排列</p>
+<p id="status" class="listing-status" role="status">{{ t('results_status', count=t('post_count', count=posts|length), order=t('sort_updated')) }}</p>
 <ul id="results" class="post-list" data-page-size="{{ page_size }}" data-index-url="{{ base }}/search.json">{{ cards(posts) }}</ul>
-<nav id="search-pagination" class="pagination" aria-label="文章分页"></nav>
-<noscript><p>启用 JavaScript 后可搜索、排序和分页浏览文章。</p></noscript>
+<nav id="search-pagination" class="pagination" aria-label="{{ t('pagination') }}"></nav>
+<noscript><p>{{ t('javascript_required') }}</p></noscript>
 </section>
 {% endblock %}
 {% block scripts %}<script defer src="{{ base }}/assets/search.js"></script>{% endblock %}

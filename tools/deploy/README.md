@@ -160,7 +160,7 @@ sudo systemctl list-timers --all | grep certbot
 ~~~bash
 python3 generator/build.py
 python3 -m unittest discover -s generator/tests
-node --test generator/tests/search.test.js
+node --test generator/tests/*.test.js
 python3 -m unittest discover -s tools/deploy/tests
 ~~~
 

@@ -53,6 +53,8 @@ class TagNavigationTest(unittest.TestCase):
                     links.feed(cloud)
                     tags = {item["id"]: item for item in links.items if "id" in item}
                     self.assertEqual(set(tags), {"数学", "../", "C++/C#"})
+                    self.assertEqual(tags['数学']['aria-label'], '数学 (2 posts)')
+                    self.assertEqual(tags['C++/C#']['aria-label'], 'C++/C# (1 post)')
                     self.assertEqual(len({tag["href"] for tag in tags.values()}), 3)
                     self.assertNotIn("较早文章", cloud)
                     self.assertGreater(
@@ -77,7 +79,7 @@ class TagNavigationTest(unittest.TestCase):
                     for name, category in categories.items():
                         relative = urlsplit(category["href"]).path[len(base):].lstrip("/")
                         detail = (output / relative / "index.html").read_text()
-                        self.assertIn("全部分类", detail)
+                        self.assertIn("All Categories", detail)
                         self.assertIn("较早文章", detail)
                         if name == "数学":
                             self.assertLess(detail.index("较新文章"), detail.index("较早文章"))
