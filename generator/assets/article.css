@@ -1,0 +1,24 @@
+article details {
+  margin: 1.25rem 0;
+  padding-inline: 1rem;
+  border: 1px solid #b8cadb;
+  border-inline-start: 3px solid #5c7e9b;
+  border-radius: .35rem;
+  background: #f8fafc;
+}
+article details > summary {
+  margin-inline: -1rem;
+  padding: .6rem 1rem;
+  color: #245887;
+  font-weight: 600;
+  cursor: pointer;
+}
+article details[open] { padding-bottom: .85rem }
+article details[open] > summary {
+  margin-bottom: .75rem;
+  border-bottom: 1px solid #cbd8e4;
+  background: #edf3f8;
+}
+article details > summary:hover { background: #e3edf5 }
+article details > summary + * { margin-top: 0 }
+article details > :last-child:not(summary) { margin-bottom: 0 }

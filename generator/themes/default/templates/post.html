@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% block styles %}<link rel="stylesheet" href="{{ base }}/assets/article.css">{% endblock %}
 {% block content %}
 <div class="reading">
 <aside>{% if toc %}<details open data-contents><summary>{{ t('contents') }}</summary>{{ toc }}</details>{% endif %}</aside>
