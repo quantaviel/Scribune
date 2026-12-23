@@ -27,7 +27,15 @@ exports.run = async function () {
     await vscode.commands.executeCommand('workbench.view.extension.scribune');
     await vscode.commands.executeCommand('scribune.repositories.focus');
     const initialNode = sidebar.getChildren().find(item => item.rootUri.fsPath === root);
-    const createAction = sidebar.getChildren(initialNode).find(item => item.command?.command === 'scribune.newArticle');
+    const actions = sidebar.getChildren(initialNode);
+    assert.deepEqual(actions.map(item => item.label), ['New Post', 'Upload Changes', 'Show Logs']);
+    for (const action of actions) {
+        const entry = extension.packageJSON.contributes.commands.find(c => c.command === action.command.command);
+        assert.equal(entry.category, 'Scribune');
+        assert.equal(entry.title, action.label);
+        assert.equal(action.command.title, action.label);
+    }
+    const createAction = actions.find(item => item.command?.command === 'scribune.newArticle');
     assert.ok(createAction, 'Sidebar exposes new article');
     const headBeforeCreate = git('rev-parse', 'HEAD');
     const stagedBeforeCreate = git('diff', '--cached', '--name-only');
@@ -37,6 +45,8 @@ exports.run = async function () {
     const originalInput = extensionVscode.window.showInputBox;
     const answers = ['新建测试文章', slug];
     extensionVscode.window.showInputBox = async options => {
+        assert.equal(options.title, 'Scribune: New Post');
+        assert.equal(options.prompt, answers.length === 2 ? 'Post title' : 'URL slug');
         const answer = answers.shift();
         assert.equal(options.validateInput(answer), undefined);
         return answer;
@@ -50,7 +60,7 @@ exports.run = async function () {
     assert.match(fs.readFileSync(createdPath, 'utf8'), /title: "新建测试文章"/);
     assert.equal(git('rev-parse', 'HEAD'), headBeforeCreate, 'Creation does not commit');
     assert.equal(git('diff', '--cached', '--name-only'), stagedBeforeCreate, 'Creation does not stage');
-    assert.match(sidebar.getChildren().find(item => item.id === initialNode.id).description, /已创建/);
+    assert.match(sidebar.getChildren().find(item => item.id === initialNode.id).description, /Created /);
     // Cancelling input leaves the new-article list untouched.
     const postsBeforeCancel = fs.readdirSync(path.join(root, 'posts'));
     extensionVscode.window.showInputBox = async () => undefined;
@@ -84,7 +94,8 @@ exports.run = async function () {
     assert.match(repo.inputBox.value, /文件修改时间：/);
     assert.match(repo.inputBox.value, /文章：/);
     assert.match(repo.inputBox.value, /\+ Saved by plugin/);
-    assert.match(sidebar.getChildren().find(item => item.id === node.id).description, /正在上传/);
+    assert.match(sidebar.getChildren().find(item => item.id === node.id).description, /Uploading…/);
+    assert.equal(sidebar.getChildren(node)[1].label, 'Working…');
     assert.ok(sidebar.getChildren(node).slice(0, 2).every(item => !item.command), 'Creation and upload disabled while busy');
     await uploading;
     assert.equal(doc.isDirty, false);
@@ -93,7 +104,7 @@ exports.run = async function () {
     assert.match(git('log', '-1', '--format=%B'), /Upload content: add 1, update 1/);
     assert.match(fs.readFileSync(path.join(root, 'post.md'), 'utf8'), /Saved by plugin/);
     assert.equal(git('status', '--porcelain'), '');
-    assert.match(sidebar.getChildren().find(item => item.id === node.id).description, /已上传/);
+    assert.match(sidebar.getChildren().find(item => item.id === node.id).description, /Uploaded /);
     assert.ok(sidebar.getChildren(node).find(item => item.command?.command === 'scribune.upload'), 'Upload re-enabled after completion');
     assert.ok(sidebar.getChildren(node).find(item => item.command?.command === 'scribune.newArticle'), 'New article re-enabled after completion');
     assert.match(git('show', `HEAD:posts/${slug}/index.md`), /title: "新建测试文章"/);

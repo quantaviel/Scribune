@@ -69,7 +69,7 @@ test('missing bundled executable reports ENOENT', async t => {
 test('unsupported protocol is not reported as success', async t => {
     const f = fixture(t);
     fs.writeFileSync(f.executable, '#!/bin/sh\necho legacy-output\n', { mode: 0o755 });
-    await assert.rejects(runScribune(f.executable, f.repo, ['upload'], ['uploaded', 'empty'], () => {}, () => {}), /重新安装/);
+    await assert.rejects(runScribune(f.executable, f.repo, ['upload'], ['uploaded', 'empty'], () => {}, () => {}), /Reinstall the extension/);
 });
 
 
@@ -96,5 +96,5 @@ test('new action rejects upload outcome instead of treating wrong protocol as cr
     const f = fixture(t);
     fs.writeFileSync(f.executable, `#!/bin/sh\necho '{"event":"uploaded"}'\n`, { mode: 0o755 });
     await assert.rejects(runScribune(f.executable, f.repo,
-        ['new', 'unused', '--title', 'Unused'], ['created'], () => {}, () => {}), /重新安装/);
+        ['new', 'unused', '--title', 'Unused'], ['created'], () => {}, () => {}), /Reinstall the extension/);
 });

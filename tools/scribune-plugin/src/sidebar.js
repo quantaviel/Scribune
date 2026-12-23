@@ -1,6 +1,8 @@
 'use strict';
 const vscode = require('vscode');
 const path = require('node:path');
+const { commands } = require('../package.json').contributes;
+const titles = Object.fromEntries(commands.map(({ command, title }) => [command, title]));
 
 class ScribuneSidebar {
     constructor(git, busy) {
@@ -33,17 +35,17 @@ class ScribuneSidebar {
     getChildren(item) {
         if (item) {
             const processing = this.busy.has(item.rootUri.toString());
-            const upload = new vscode.TreeItem(processing ? '处理中…' : '一键上传');
+            const upload = new vscode.TreeItem(processing ? 'Working…' : titles['scribune.upload']);
             upload.iconPath = new vscode.ThemeIcon(processing ? 'loading~spin' : 'cloud-upload');
-            upload.tooltip = '保存此仓库文件，自动生成提交消息、提交并推送';
-            if (!processing) upload.command = { command: 'scribune.upload', title: '一键上传', arguments: [{ rootUri: item.rootUri }] };
-            const create = new vscode.TreeItem('新建文章');
+            upload.tooltip = 'Save files, generate a commit message, and push all changes in this repository';
+            if (!processing) upload.command = { command: 'scribune.upload', title: upload.label, arguments: [{ rootUri: item.rootUri }] };
+            const create = new vscode.TreeItem(titles['scribune.newArticle']);
             create.iconPath = new vscode.ThemeIcon('new-file');
-            create.tooltip = '输入标题和文章目录名，创建并打开 Markdown 文章';
-            if (!processing) create.command = { command: 'scribune.newArticle', title: '新建文章', arguments: [{ rootUri: item.rootUri }] };
-            const logs = new vscode.TreeItem('查看日志');
+            create.tooltip = 'Enter a title and URL slug to create and open a Markdown post';
+            if (!processing) create.command = { command: 'scribune.newArticle', title: create.label, arguments: [{ rootUri: item.rootUri }] };
+            const logs = new vscode.TreeItem(titles['scribune.showOutput']);
             logs.iconPath = new vscode.ThemeIcon('output');
-            logs.command = { command: 'scribune.showOutput', title: '查看日志' };
+            logs.command = { command: 'scribune.showOutput', title: logs.label };
             return [create, upload, logs];
         }
         return this.git.repositories.map(repo => {
@@ -52,8 +54,8 @@ class ScribuneSidebar {
             node.id = repo.rootUri.toString();
             node.contextValue = 'scribuneRepository';
             node.iconPath = new vscode.ThemeIcon('repo');
-            const state = this.states.get(node.id) || '就绪';
-            node.description = `${repo.state.HEAD?.name || '未检出分支'} · ${state}`;
+            const state = this.states.get(node.id) || 'Ready';
+            node.description = `${repo.state.HEAD?.name || 'No branch'} · ${state}`;
             node.tooltip = `${repo.rootUri.fsPath}\n${state}`;
             return node;
         });
@@ -65,4 +67,4 @@ class ScribuneSidebar {
         this.changed.dispose();
     }
 }
-module.exports = { ScribuneSidebar };
+module.exports = { ScribuneSidebar, titles };

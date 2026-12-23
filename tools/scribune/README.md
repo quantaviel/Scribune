@@ -1,105 +1,98 @@
-# Scribune 命令行程序
+# Scribune CLI
 
-`scribune`（墨台）提供 `new` 和 `upload` 命令，分别用于创建文章和将修改提交、推送到 GitHub。后续构建部署由内容仓库已有的 GitHub Actions 执行。运行二进制只需系统 Git，上传使用已有的 GitHub 认证，无需 Python、Pandoc、站点配置或服务器凭据。
+Create Markdown posts and push changes from your blog's **content repository**. The [Scribune](../../README.md) CLI uses your Git identity, credentials, hooks, and signing settings. The [VS Code extension](../scribune-plugin/README.md) bundles the same CLI.
 
-## 新建文章
+[Create a post](#create-a-post) · [Upload changes](#upload-changes) · [JSON events](#json-events) · [Build the CLI](#build-the-cli) · [Tests](#tests)
 
-在内容仓库或其子目录中运行：
+## Installation
+
+Install Git and put the [standalone binary](#build-the-cli) on your `PATH`. To run from source with Python 3.9+, replace `scribune` in the examples with `python3 /path/to/tools/scribune/scribune.py`. The CLI uses only the Python standard library.
+
+## Create a post
+
+Both `new` and `upload` work from any directory inside your content repository. To run them elsewhere, pass `--repo /path/to/blog-content`.
 
 ```bash
-scribune new binary-search --title "二分查找的区间"
+scribune new binary-search --title "Finding the first match with binary search"
 ```
 
-也可通过 `--repo /path/to/private-blog` 指定仓库。程序创建 `posts/binary-search/index.md`：
+This creates `posts/binary-search/index.md` with today's local date and leaves the file unstaged. You can write your first post before configuring a remote.
 
 ```markdown
 ---
-title: "二分查找的区间"
-date: 2026-12-01
+title: "Finding the first match with binary search"
+date: 2026-01-15
 tags: []
 categories: ""
 description: ""
 ---
-
 ```
 
-`date` 使用运行机器的当天日期，显式保存后不随后续编辑改变。标题支持中文、引号等字符；目录名决定文章网址，使用小写字母、数字与单个连字符，最长 80 字符，不能使用系统保留名称。文章目录已存在时直接报错，不覆盖或自动改名。
+- The slug becomes part of the post URL. Keep it to 80 characters or fewer, using lowercase ASCII letters, digits, and single hyphens between words. Scribune rejects reserved names and existing post directories.
+- The title must fit on one line and contain 1–200 characters. Unicode and quotation marks are supported.
+- Use a list for `tags` and a single string for `categories`. Keep images alongside `index.md` and link to them with relative paths.
 
-新建只写入文章文件，不自动暂存、提交或推送，因此不要求配置远端；编辑完成后运行 `scribune upload`。模板与当前生成器格式一致，`tags` 是列表，`categories` 是单个字符串。
+## Upload changes
 
-## 上传文章
-
-在内容仓库或其任意子目录中运行：
+**Review `git status --short` first.** Even when run from a subdirectory, `upload` stages changes across the entire repository, including deletions, existing staged changes, and new files that Git does not ignore.
 
 ```bash
 scribune upload
 ```
 
-也可显式指定工作区：
+Scribune generates a commit message from the staged diff, commits the changes, and pushes the current branch. If you use [automated publishing](../deploy/README.md), check GitHub Actions separately to confirm deployment.
 
-```bash
-/path/to/scribune upload --repo /path/to/private-blog
-```
+| Situation | What happens |
+| --- | --- |
+| The branch has an upstream | Scribune pushes to the configured remote and branch. |
+| The branch has no upstream | Scribune pushes to the same branch name on `origin` and sets the upstream on success. |
+| The remote is missing, HEAD is detached, or a merge, rebase, cherry-pick, revert, or conflict is pending | Scribune stops before staging. |
+| The working tree and index are clean | Scribune pushes existing commits without creating an empty commit. An empty repository exits immediately. |
+| The push fails | Your commit stays local. Resolve the issue, synchronize with the remote if needed, and rerun `scribune upload`. |
 
-命令会从 Git 获取仓库根目录、当前分支和 upstream 配置，执行整个仓库的 `git add --all`，根据暂存区实际变更自动生成提交消息，再提交并推送。`.gitignore` 正常生效，已有暂存变更也会包含在提交中。Git 的身份、认证、commit hooks 和签名设置继续生效。
+### Commit messages
 
-已有 upstream 时，使用对应远端和分支；没有 upstream 时，使用 `origin` 与当前同名分支，并在推送成功后建立跟踪关系。未配置远端时会在暂存和提交前报错。
+A subject such as `Upload content: add 2, update 1, delete 1` summarizes the staged changes. The body lists file paths, line counts, and available filesystem modification times with the local time zone offset. Renames appear as a deletion and an addition. Binary files get metadata only.
 
-自动消息示例：
+For Markdown files, the message includes the title and up to three added and three removed lines, each truncated to 180 characters. New and deleted posts use excerpts from the body, skipping front matter. Scribune generates these excerpts locally.
 
-```text
-Upload content: update 1
+## JSON events
 
-提交时间：2026-12-01T20:00:00+08:00
-变更文件：1 个
+Add `--json` to either command to receive one JSON object per line on stdout. Logs and errors go to stderr. Each object has an `event` field.
 
-M "posts/binary-search/index.md" (+1/-1 行)
-  文件修改时间：2026-12-01T19:58:00+08:00
-  文章：二分查找的区间
-  内容差异节选（新增、删除各最多 3 行，每行最多 180 字）：
-    - 原来的边界条件说明。
-    + 补充空数组和重复元素的边界条件说明。
-```
+| Event | When emitted | Additional fields |
+| --- | --- | --- |
+| `created` | `new` wrote the post | `path` (absolute), `title`, `slug`, `date` |
+| `message` | `upload` prepared the commit message | `message` |
+| `committed` | Git created a local commit | None |
+| `uploaded` | The push succeeded | `sha`, `remote`, `branch` |
+| `empty` | The repository has no commits or changes to push | None |
 
-时间均附带本机时区偏移。提交时间表示消息生成时间，文件修改时间来自文件系统，不是文章创建日期或可跨机器追溯的历史修改时间。删除文件不填造时间。文章标题和差异从暂存区读取，新增/删除文章摘取正文而非 Front Matter；二进制配图只记录文件信息。节选是实际差异，不使用外部 AI 服务推测修改意图。
+## Build the CLI
 
-消息正文列出全部变更文件；重命名记为删除旧文件并新增新文件。没有新修改时不创建空提交，但仍推送已有的本地提交，因此网络或认证问题解决后可以直接重新运行。空仓库没有修改时直接退出。
-
-推送使用普通 Git 推送；远端领先或分叉时会失败，并保留本地提交，需自行同步后重试。合并、变基、拣选尚未完成、存在未解决冲突或处于 detached HEAD 时会在暂存前报错。
-
-“上传成功”表示 Git 推送成功；请在 GitHub Actions 中查看后续部署结果。Scribune 不启动预览服务，也不连接部署服务器。
-
-## 打包
-
-以下命令从本仓库的 `tools/scribune/` 目录执行，构建环境需要 Python 和可安装 PyInstaller 的 pip。
+From `tools/scribune/`, run the following commands in Bash or Zsh.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements-build.txt
-PYINSTALLER_CONFIG_DIR=/tmp/scribune-pyinstaller .venv/bin/pyinstaller --clean --noconfirm scribune.spec
+source .venv/bin/activate
+python -m pip install -r requirements-build.txt
+pyinstaller --clean --noconfirm scribune.spec
 ./dist/scribune --version
 ```
 
-产物为 `dist/scribune`，内置 Python 运行时，不包含博客生成器、主题或静态资源。各操作系统和架构分别在对应平台构建；Windows 产物名为 `dist/scribune.exe`。源码运行只需要 Python 3.9+ 标准库，例如 `python3 scribune.py upload`。
+Build separately on each target operating system and architecture. The executable at `dist/scribune` (`dist/scribune.exe` on Windows) includes the Python runtime. Users only need Git installed.
 
-## 验证
+## Tests
 
-在 `tools/scribune/` 目录运行。新建文章测试会调用[生成器](../../generator/README.md)，需要 Python 环境安装 Jinja2，并提供 Git 与 Pandoc。
+The tests build a post with the [site generator](../../generator/README.md) and exercise uploads against temporary local Git remotes. Install Git and Pandoc 3.x, then run from `tools/scribune/` with the virtual environment active.
 
 ```bash
-python3 -m pip install -r ../../generator/requirements.txt
-python3 -m unittest discover -s tests
-SCRIBUNE_BINARY="$PWD/dist/scribune" python3 -m unittest discover -s tests
+python -m pip install -r ../../generator/requirements.txt
+python -m unittest discover -s tests
 ```
 
-测试同时覆盖新建文章、拒绝覆盖已有目录，以及新文章的站点构建。上传测试使用临时工作区与本地 bare Git 远端，验证整个仓库的增改删、自动消息、upstream、首次推送、忽略文件、无变化重复执行，以及推送被拒绝后的重试，不向真实 GitHub 仓库写入测试提交。
+After packaging, run the same suite against the executable.
 
-## VS Code 扩展
-
-`tools/scribune-plugin/` 提供名为 **Scribune** 的扩展，侧边栏包含“新建文章”“一键上传”和日志入口。点击“新建文章”后输入标题和目录名，生成文件会自动在编辑器中打开。安装对应平台的 VSIX 后即可使用，包内已包含 Scribune 二进制，无需配置程序路径。点击“Scribune 上传”会保存当前仓库文件，自动填写 Git 提交框，并复用 Scribune 提交、推送。详见 [扩展说明](../scribune-plugin/README.md)。
-
-扩展使用 `scribune upload --repo PATH --json` 接口：stdout 输出 JSON Lines 的 `message`、`committed`、`uploaded` 或 `empty` 事件；普通日志和错误写入 stderr。`message` 在提交前发出，`committed` 在提交成功后发出，`uploaded` 只表示推送成功。
-
-`scribune new SLUG --title TITLE --repo PATH --json` 返回一个 `created` 事件，包含文章的绝对路径、标题、目录名与日期，供扩展直接打开文件。
-
-返回[仓库说明](../../README.md)。
+```bash
+SCRIBUNE_BINARY="$PWD/dist/scribune" python -m unittest discover -s tests
+```

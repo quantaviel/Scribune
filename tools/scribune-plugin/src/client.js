@@ -26,8 +26,8 @@ function runScribune(executable, repo, args, terminalEvents, onEvent, log) {
         child.once('error', reject);
         child.once('close', code => {
             lines.close();
-            if (code !== 0) return reject(new Error(details.trim() || `Scribune 退出码：${code}`));
-            if (protocolError || !outcome) return reject(new Error('无法读取内置 Scribune 的执行结果，请重新安装插件。'));
+            if (code !== 0) return reject(new Error(details.trim() || `Scribune exited with code ${code}.`));
+            if (protocolError || !outcome) return reject(new Error('Could not read the Scribune CLI response. Reinstall the extension.'));
             resolve(outcome);
         });
     });
