@@ -85,7 +85,7 @@ On a push to `main`, the server fetches the content and builds it with a pinned 
 
 | Component | Guide |
 | --- | --- |
-| [Generator](generator/README.md) (Simplified Chinese) | Post format, site settings, templates, and themes |
+| [Generator](generator/README.md) | Post format, site settings, templates, and themes |
 | [CLI](tools/scribune/README.md) | Creating posts, uploading changes, and building standalone binaries |
 | [VS Code extension](tools/scribune-plugin/README.md) | Installing the extension and packaging a platform-specific VSIX |
 | [Deployment tools](tools/deploy/README.md) | Server setup, GitHub Actions, Nginx, and rollbacks |

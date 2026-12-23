@@ -1,25 +1,45 @@
-# 博客文章
+# Scribune Blog Content
 
-文章放在 posts/文章目录/index.md，配图放在对应目录，使用相对路径引用。
+This repository holds the Markdown posts and images for a [Scribune](https://github.com/quantaviel/Scribune) blog. The server keeps the site settings and generator version separately.
 
-文章头部的 title 必填，tags 为可选列表，可以有多个标签。categories 为可选的单个字符串，例如 categories: 生活；省略、留空或填写空字符串表示未分类，列表写法会导致构建报错。date 可省略，省略时使用文章首次加入 Git 的作者时间，并按站点时区转换为日期。后续修改正文不会改变日期。迁移旧文时填写 YYYY-MM-DD 格式的 date 以保留原日期。
+## Write a post
 
-修改时间由服务器记录 GitHub 上传事件，无需在文章中填写。首次启用及新文章的修改时间等于创建日期，文章页不显示修改时间；之后修改文章或配图并推送时更新。首页默认按修改时间排序，“全部”页支持搜索以及默认、标题、发布时间升序和降序四种排序。
+Create a folder under [`posts/`](posts/) and save the post as `index.md`. The folder name sets the URL. For example, `posts/first-post/index.md` appears at `/posts/first-post/`.
 
-推送 main 后，GitHub Actions 通知服务器拉取该提交、生成网站，并在成功后切换线上目录。工作流首次使用需要配置服务器、仓库变量和 Secrets，步骤见生成器仓库的 README。
+```markdown
+---
+title: My first post
+date: 2026-01-15
+tags: [notes, writing]
+categories: Personal
+description: A short introduction to this blog.
+---
 
-生成器与站点配置由服务器单独维护。日常只需编辑 posts/，提交并推送。
+## Hello
 
-## 使用 Scribune 创建与上传
-
-安装生成器仓库提供的 `scribune` 可执行文件后，在此仓库或其子目录中运行：
-
-```bash
-scribune new my-article --title "我的文章"
-# 编辑 posts/my-article/index.md 后上传
-scribune upload
+This is my first post.
 ```
 
-工具会暂存整个仓库的修改，自动生成提交消息并提交、推送；后续部署仍由 GitHub Actions 执行。已有 upstream 时使用该配置，否则推送到 origin 的当前同名分支。没有新修改时仍会推送已有本地提交，推送失败后可以解决问题再重试。
+- Only `title` is required. Use a list for `tags` and one string for `categories`.
+- Set `date` to preview an uncommitted post or preserve its original publication date. Otherwise Scribune uses the first Git commit that added the post.
+- Store images next to `index.md` and link to them with relative paths. Everything else in the post folder is copied to the public site.
 
-新建文章时自动写入当天日期、空标签列表和空分类、描述；不会覆盖同名文章。VS Code 中可安装 Scribune 插件，在独立侧边栏点击“新建文章”，创建后直接编辑，再点击“一键上传”。
+For local previews, math, code blocks, and site configuration, see the [generator guide](https://github.com/quantaviel/Scribune/blob/main/generator/README.md).
+
+## Use the writing tools
+
+You can edit files directly or create a post with the [Scribune CLI](https://github.com/quantaviel/Scribune/blob/main/tools/scribune/README.md) from anywhere in this repository.
+
+```bash
+scribune new first-post --title "My first post"
+```
+
+The CLI fills in today's date and leaves the new file unstaged. It refuses to overwrite an existing post. In [VS Code](https://github.com/quantaviel/Scribune/blob/main/tools/scribune-plugin/README.md), select **New Post** in the Scribune sidebar to create and open the file.
+
+When you finish editing, review `git status --short`. Running `scribune upload` or selecting **Upload Changes** stages changes across the **entire repository**, generates a commit message, commits, and pushes. The CLI uses the branch's upstream or sets up tracking on `origin` for a new branch. If a push fails, you can retry without creating an empty commit.
+
+## Publish
+
+Follow the [deployment guide](https://github.com/quantaviel/Scribune/blob/main/tools/deploy/README.md) to configure the server, repository variables, and secrets. Once enabled, the [publish workflow](.github/workflows/publish.yml) runs on pushes to `main`. Check the Actions tab for the deployment result.
+
+New posts initially show only their publication date. Later pushes that change the text, metadata, or images update the post's timestamp without changing its publication date. The home page lists the most recently updated posts first.
