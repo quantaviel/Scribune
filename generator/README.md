@@ -98,7 +98,7 @@ Keep images beside `index.md` and use relative links such as `![Search interval]
 
 - Add a language name to a fenced code block to enable syntax highlighting. Hover over the upper-right corner or use the keyboard to focus **Copy**. Copying preserves indentation and omits line numbers. Use HTTPS or localhost for clipboard access.
 - Pandoc generates heading IDs for the table of contents. Use an explicit ID such as `{#first-match}` to keep a link stable when you edit a heading.
-- Use `<details>` with a `<summary>` for optional proofs or code. Both themes draw a border around the expanded content.
+- Use `<details>` with a `<summary>` for optional explanations or code. Both themes draw a border around the expanded content.
 - Wrap inline math in `$` and display math in `$$`. Equations are unnumbered by default. To label a multiline expression, put a single `\tag` after `\end{aligned}`.
 
 ```markdown
@@ -112,6 +112,27 @@ $$
 ```
 
 See the [writing example](examples/content/posts/writing-guide/index.md) for tables, figures, code, and formulas. The site bundles [KaTeX](assets/vendor/katex/README.md) and its fonts.
+
+### Theorems and proofs
+
+Wrap ordinary Markdown in a [Pandoc fenced div](https://pandoc.org/MANUAL.html#extension-fenced_divs). Leave a blank line before and after each block. A simple theorem starts with `::: theorem`. Use braces to add a stable ID, a plain-text title, or a number from a source.
+
+```markdown
+::: {.lemma #lem-even title="Squares of even integers"}
+If $n$ is even, then $n^2$ is even.
+:::
+
+::: proof
+Write $n=2k$. Then $n^2=2(2k^2)$.
+:::
+
+By [](#lem-even), an odd square must have an odd root.
+```
+
+- `theorem`, `lemma`, `proposition`, `corollary`, `axiom`, `definition`, `conjecture`, and `invariant` share one sequence starting at 1 in each post. An explicit number such as `::: {.lemma number="4.3"}` leaves that sequence unchanged.
+- `proof`, `example`, and `remark` have no automatic numbers. Proofs end with □. Start a folded proof with `::: {.proof .collapse}` to let readers expand it.
+- `[](#lem-even)` becomes a link labeled “Lemma 1” even before the lemma appears. Use `[the parity argument](#lem-even)` to choose your own link text. Keep each ID unique within the post, including section headings.
+- The site's `language` controls the labels. They appear in full-text search and stay out of the table of contents.
 
 ### Publication and update dates
 

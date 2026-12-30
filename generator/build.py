@@ -24,6 +24,8 @@ LANGUAGE = CONFIG.get('language', 'en')
 if LANGUAGE not in ('en', 'zh-CN'):
     raise ValueError('language must be en or zh-CN')
 MESSAGES = json.loads((ROOT / 'locales' / f'{LANGUAGE}.json').read_text(encoding='utf-8'))
+STATEMENT_LABELS = [f'--metadata={key}:{value}' for key, value in MESSAGES.items()
+                    if key.startswith('statement_')]
 
 
 def t(key, **values):
@@ -227,7 +229,9 @@ def build(out, temp):
                 groups[key][name].append(post)
             terms[key] = [term_link(key, name) for name in names]
         fragments = convert('--to=html5', '--katex', '--toc', '--toc-depth=6', '--template', str(template),
-                       '--lua-filter', str(ROOT / 'math.lua'), *CODE_OPTIONS)
+                            '--lua-filter', str(ROOT / 'math.lua'), *CODE_OPTIONS,
+                            '--lua-filter', str(ROOT / 'theorem.lua'), *STATEMENT_LABELS,
+                            f'--metadata=site_language:{LANGUAGE}')
         rendered_title, toc, body = fragments.split('\0', 2)
         article = ArticleText()
         article.feed(body)

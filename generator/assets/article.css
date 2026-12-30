@@ -22,3 +22,29 @@ article details[open] > summary {
 article details > summary:hover { background: #e3edf5 }
 article details > summary + * { margin-top: 0 }
 article details > :last-child:not(summary) { margin-bottom: 0 }
+
+article .statement {
+  margin-block: 1.25rem;
+  scroll-margin-top: 1.25rem;
+}
+article .statement:not(.proof, .example, .remark) {
+  padding: .85rem 1rem;
+  border-inline-start: 3px solid #5c7e9b;
+  background: #f2f6fa;
+}
+article .statement:is(.definition, .axiom) {
+  border-inline-start-color: #9aa1a8;
+  background: #f5f6f7;
+}
+article .statement > :first-child { margin-top: 0 }
+article .statement > :last-child { margin-bottom: 0 }
+article .statement:not(.proof, .example, .remark) > p:first-child {
+  margin-bottom: .4rem;
+  color: #234969;
+}
+article .statement:not(.proof, .example, .remark) > p:first-child + * { margin-top: 0 }
+article .statement:target { outline: 2px solid #5c7e9b; outline-offset: 3px }
+article .proof > .qed, article .proof > details > .qed {
+  display: block;
+  text-align: end;
+}
