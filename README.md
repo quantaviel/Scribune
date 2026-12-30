@@ -17,7 +17,7 @@ Scribune turns a Git repository of Markdown posts and images into a static websi
 
 ## Features
 
-- **Technical writing.** Use [numbered theorems, proofs, and cross-references](generator/README.md#theorems-and-proofs) alongside KaTeX formulas. Pandoc renders Markdown with syntax highlighting, optional line numbers, and a table of contents.
+- **Technical writing.** Combine KaTeX formulas with [theorems and proofs](generator/README.md#theorems-and-proofs) and [pseudocode with numbered steps](generator/README.md#pseudocode). Link to a result, an algorithm, or an individual step. Pandoc renders Markdown with syntax highlighting, optional code line numbers, and a table of contents.
 - **Search and navigation.** Readers can browse tags and categories or search titles and full text. The *All Posts* page sorts by last update, title, or publication date and keeps the search and sort options in the URL.
 - **Themes and languages.** Choose `default` or `journal` and set the interface to English (`en`, the default) or Simplified Chinese (`zh-CN`). Your posts, tags, and category names stay in their original language.
 - **Git-based publishing.** The included GitHub Actions workflow triggers a server build. The server tracks changes to posts and images by push time, so rebuilding the same content preserves article dates.

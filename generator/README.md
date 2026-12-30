@@ -134,6 +134,26 @@ By [](#lem-even), an odd square must have an odd root.
 - `[](#lem-even)` becomes a link labeled “Lemma 1” even before the lemma appears. Use `[the parity argument](#lem-even)` to choose your own link text. Keep each ID unique within the post, including section headings.
 - The site's `language` controls the labels. They appear in full-text search and stay out of the table of contents.
 
+### Pseudocode
+
+Write each step as a Markdown bullet inside `::: algorithm`. Indent a nested step by two spaces. Mark keywords with `**…**` to set them in bold monospace. Use inline math for variables, operators, and calls such as `$\operatorname{Search}(A,x)$`.
+
+```markdown
+::: {.algorithm #alg-max title="Maximum of a Nonempty Array"}
+- $m \gets A[0]$
+- **for** $i \gets 1$ **to** $n-1$ **do**
+  - **if** $A[i] > m$ **then**
+    - $m \gets A[i]$
+- **return** $m$
+:::
+
+In [](#alg-max), [line 4](#alg-max-L4) updates the maximum.
+```
+
+Algorithms have their own sequence in each post. Add `number="2"` to preserve a source number without advancing the sequence. Add `.collapse` after `.algorithm` to fold the entire block, including any explanatory paragraphs. Only bullets receive line numbers. When you insert or remove steps, check links to lines below the edit.
+
+See the [binary search example](examples/content/posts/binary-search/index.md) for a loop with two branches.
+
 ### Publication and update dates
 
 An explicit `date` takes precedence. Otherwise Scribune uses the author timestamp of the commit that first added the Markdown file, converted to the site's time zone. This requires a committed post and a full Git history. Add a date to preview an uncommitted draft or preserve the original date when moving a post.

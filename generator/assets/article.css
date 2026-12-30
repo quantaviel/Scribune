@@ -23,7 +23,7 @@ article details > summary:hover { background: #e3edf5 }
 article details > summary + * { margin-top: 0 }
 article details > :last-child:not(summary) { margin-bottom: 0 }
 
-article .statement {
+article .statement, article .algorithm {
   margin-block: 1.25rem;
   scroll-margin-top: 1.25rem;
 }
@@ -43,8 +43,90 @@ article .statement:not(.proof, .example, .remark) > p:first-child {
   color: #234969;
 }
 article .statement:not(.proof, .example, .remark) > p:first-child + * { margin-top: 0 }
-article .statement:target { outline: 2px solid #5c7e9b; outline-offset: 3px }
+article .statement:target, article .algorithm:target { outline: 2px solid #5c7e9b; outline-offset: 3px }
 article .proof > .qed, article .proof > details > .qed {
   display: block;
   text-align: end;
+}
+
+article .algorithm {
+  position: relative;
+  border-block: 1.6px solid #3e5d76;
+  line-height: 1.74;
+}
+.algorithm > details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.algorithm > .algorithm-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .3rem .85rem;
+}
+.algorithm > .algorithm-title, .algorithm > details > summary {
+  margin: 0;
+  padding: .49rem .5rem .54rem;
+  color: #232e39;
+  font-weight: 520;
+  line-height: 1.45;
+}
+.algorithm > .algorithm-title, .algorithm > details[open] > summary {
+  border-bottom: 1px solid #a5b4c0;
+  background: none;
+}
+.algorithm > details > summary:hover { background: #edf3f8 }
+.algorithm > details > summary strong { margin-inline-end: .6rem }
+.algorithm > .algorithm-title strong, .algorithm > details > summary strong {
+  color: #224f74;
+  white-space: nowrap;
+}
+.algorithm > details > p { margin: .75rem .5rem }
+.algorithm ul {
+  list-style: none;
+  margin: .55rem .55rem .6rem 0;
+  padding-inline-start: 3.25rem;
+}
+.algorithm ul ul {
+  border-inline-start: 1px solid #b7c9d6;
+  margin: 0 0 0 .38rem;
+  padding-inline-start: 1.13rem;
+}
+.algorithm li > p { margin: 0 }
+.algorithm li + li > p { margin-top: .55rem }
+.algorithm-line {
+  display: block;
+  text-wrap: pretty;
+  scroll-margin-top: 25vh;
+}
+.algorithm-line::before {
+  content: attr(data-line);
+  position: absolute;
+  inset-inline-start: 0;
+  width: 2.05rem;
+  color: #617382;
+  text-align: end;
+  font-size: .78em;
+  line-height: 2.23;
+  font-variant-numeric: tabular-nums;
+}
+.algorithm-line:target, .algorithm-line:target::before { background: #e3edf5 }
+.algorithm-line strong {
+  white-space: nowrap;
+  font: 650 .92em/1 ui-monospace, Menlo, monospace;
+  color: #215781;
+}
+.algorithm-line .katex { font-size: 1.09em }
+@media (max-width: 480px) {
+  article .algorithm { font-size: 16px }
+  .algorithm ul { padding-inline-start: 2.3rem; margin-right: 0 }
+  .algorithm ul ul { margin-left: .25rem; padding-inline-start: .75rem }
+  .algorithm-line::before { width: 1.55rem }
+  .algorithm > .algorithm-title, .algorithm > details > summary {
+    padding-left: .15rem;
+    gap: .12rem .65rem;
+    font-size: .93rem;
+  }
 }

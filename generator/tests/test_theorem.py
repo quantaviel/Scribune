@@ -1,6 +1,7 @@
 """Exercise statement markup through the same build used for published posts."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -108,6 +109,70 @@ Ordinary div.
                 self.assertEqual(html.count('class="qed">□</span>'), 2)
                 self.assertIn('class="sidebar" title="Untouched"', html)
                 self.assertIn('<code>::: theorem</code>', html)
+
+    def test_algorithm_steps_and_references(self):
+        self.post('steps', '''See [](#alg-main), [step two](#alg-main-L2) and line [](#alg-main-L4).
+
+::: theorem
+First.
+:::
+
+::: {.algorithm #alg-main .collapse title="A < B & C"}
+Before the steps.
+
+- **while** $i < n$ **do**
+  - Read a value for each index
+  - **if** $a_i > 0$ **then**
+    - **return** $i$
+- Stop
+
+Between lists.
+
+- **return** $n$
+:::
+
+::: {.algorithm number="4.2"}
+- Another step
+:::
+
+::: algorithm
+- Last step
+:::
+
+::: lemma
+Second.
+:::
+
+- Ordinary bullet
+''')
+        self.post('another', '::: algorithm\n- New post\n:::\n')
+        for lang, theme, alg, lemma in [('en', 'default', 'Algorithm', 'Lemma'),
+                                        ('zh-CN', 'journal', '算法', '引理')]:
+            with self.subTest(language=lang):
+                result = self.build(lang, theme)
+                self.assertNotIn('Unknown statement reference', result.stderr)
+                html = ' '.join((self.out / 'posts/steps/index.html').read_text().split())
+                self.assertIn(f'<a href="#alg-main">{alg} 1</a>', html)
+                self.assertIn('<a href="#alg-main-L2">step two</a>', html)
+                self.assertIn('line <a href="#alg-main-L4">4</a>', html)
+                self.assertIn(f'<details><summary><strong>{alg} 1</strong> '
+                              '<span>A &lt; B &amp; C</span></summary>', html)
+                self.assertNotIn('toc-alg-main', html)
+                self.assertEqual(re.findall(r'data-line="(\d+)"', html), list('12345611'))
+                self.assertIn('id="alg-main-L2" class="algorithm-line" data-line="2">'
+                              'Read a value for each index</span>', html)
+                self.assertIn('id="alg-main-L4" class="algorithm-line" data-line="4">'
+                              '<strong>return</strong> <span class="math inline">i</span>', html)
+                self.assertIn('<li>Ordinary bullet</li>', html)
+                index = {p['title']: p['body'] for p in json.loads((self.out / 'search.json').read_text())}
+                for label in (f'{alg} 4.2', f'{alg} 2', f'{lemma} 2', 'Between lists.'):
+                    self.assertIn(label, index['steps'])
+                self.assertIn(f'{alg} 1', index['another'])
+
+        self.post('steps', '## Section {#x-L1}\n\n::: {.algorithm #x}\n- Step\n:::\n')
+        result = self.build(check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Duplicate statement ID: #x-L1', result.stderr)
 
     def test_nested_order_and_id_conflicts(self):
         self.post('math', ''':::: proposition
